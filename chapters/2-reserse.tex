@@ -5,44 +5,56 @@
 \chapter{Současný stav problematiky}
 
 \section{Funkce BMS}
-Baterie na bázi lithia představují systémy s vysokou hustotou energie, avšak jsou velmi choulostivé na provozní podmínky. Lithium a jeho sloučeniny snadno degradují a při porušení pracovních mezí článku hrozí riziko požáru \cite{pohonne_jednotky}. K zajištění spolehlivé a bezpečné funkce bateriového packu slouží elektronické obvody souborně nazývané systém správy baterie, zkráceně BMS. Tyto obvody bývají umístěny v těsné blízkosti článků, případně přímo uvnitř obalu baterie. Zajišťují měření mnoha klíčových veličin (napětí, proud, teplota), provádějí odhad zbývající energie a při detekci poruchy zajišťují následné vybavení příslušných ochran \cite{bq76952}. Standardem moderních BMS je rovněž komunikace s nadřazeným řídicím systémem (např. pomocí sběrnice CAN, I2C nebo UART) a integrovaný systém balancování článků.
+Baterie na bázi lithia představují systémy s vysokou hustotou energie, avšak jsou velmi choulostivé na provozní podmínky. Lithium a jeho sloučeniny snadno degradují a při porušení pracovních mezí článku hrozí riziko požáru. K zajištění spolehlivé a bezpečné funkce bateriového packu slouží elektronické obvody souborně nazývané systém správy baterie, zkráceně BMS.
+Tyto obvody bývají umístěny v těsné blízkosti článků, případně přímo uvnitř obalu baterie. Zajišťují měření mnoha klíčových veličin (napětí, proud, teplota), provádějí odhad zbývající energie a při detekci poruchy zajišťují následné vybavení příslušných ochran. Standardem moderních BMS je rovněž komunikace s nadřazeným řídicím systémem (např. pomocí sběrnice CAN, I2C nebo UART) a integrovaný systém balancování článků
 
 \subsection{Monitorování a ochrana}
-Základním pilířem každého BMS je ochranný subsystém. U moderních integrovaných obvodů je tato část řešena nezávislými hardwarovými komparátory a logikou, která dokáže reagovat autonomně bez nutnosti zásahu hlavního mikroprocesoru \cite{bq76952_trm}. Nadproud a zkrat: Snímání proudu tekoucího do a z baterie se standardně provádí pomocí precizního odporového bočníku umístěného v silové cestě. Hardwarové komparátory nepřetržitě porovnávají úbytek napětí na bočníku s přednastavenými referenčními úrovněmi. Ochrany typicky rozlišují nadproud při nabíjení, několik stupňů nadproudu při vybíjení a tvrdý zkrat \cite{bq76952}. Pro správnou funkci aplikace s elektromotorem je kritické nastavení časového zpoždění těchto ochran, aby se zabránilo nežádoucímu vybavení ochrany při krátkých proudových špičkách během rozběhu motoru. 
-
-Přepětí a podpětí: BMS nesleduje pouze celkové napětí baterie, ale musí přísně hlídat napětí každého článku zvlášť v sériovém řetězci \cite{pohonne_jednotky}. Pokles napětí pod minimální hranici (např. pod 2,5 V) vede k nevratné degradaci chemie článku. Naopak překročení maximálního napětí (typicky nad 4,2 V u Li-Ion) je vysoce nebezpečné z hlediska termálního úniku. I u napěťových ochran se uplatňuje časové zpoždění pro ignorování krátkodobých poklesů napětí článku vlivem jeho vnitřního odporu při prudké proudové zátěži \cite{bq76952_trm}. Teplota: Teplota je snímána pomocí termistorů umístěných přímo na povrchu článků a na výkonových tranzistorech. Systém BMS vyhodnocuje kritické meze a odpojuje baterii při přehřátí i při nebezpečném podchlazení.
+Základním pilířem každého BMS je ochranný subsystém. U moderních integrovaných obvodů je tato část řešena nezávislými hardwarovými komparátory a logikou, která dokáže reagovat autonomně bez nutnosti zásahu hlavního mikroprocesoru.
+\begin{itemize}
+    \item Nadproud a zkrat: Snímání proudu tekoucího do a z baterie se standardně provádí pomocí precizního odporového bočníku umístěného v silové cestě. Hardwarové komparátory nepřetržitě porovnávají úbytek napětí na bočníku s přednastavenými referenčními úrovněmi. Ochrany typicky rozlišují nadproud při nabíjení, několik stupňů nadproudu při vybíjení a tvrdý zkrat. Pro správnou funkci aplikace s elektromotorem je kritické nastavení časového zpoždění těchto ochran, aby se zabránilo nežádoucímu vybavení ochrany při krátkých proudových špičkách během rozběhu motoru.
+    \item Přepětí a podpětí: BMS nesleduje pouze celkové napětí baterie, ale musí přísně hlídat napětí každého článku zvlášť v sériovém řetězci. Pokles napětí pod minimální hranici (např. pod 2,5 V) vede k nevratné degradaci chemie článku. Naopak překročení maximálního napětí (typicky nad 4,2 V u Li-Ion) je vysoce nebezpečné z hlediska termálního úniku. I u napěťových ochran se uplatňuje časové zpoždění pro ignorování krátkodobých poklesů napětí článku vlivem jeho vnitřního odporu při prudké proudové zátěži.
+    \item Teplota: Teplota je snímána pomocí termistorů umístěných přímo na povrchu článků a na výkonových tranzistorech. Systém BMS vyhodnocuje kritické meze a odpojuje baterii při přehřátí i při nebezpečném podchlazení.
+\end{itemize}
 
 \subsection{Balancování článků}
-Během provozu a cyklování baterie dochází k postupnému rozvážení napětí mezi jednotlivými sériově zapojenými články. Na tento jev má vliv výrobní tolerance (rozdílná kapacita a vnitřní odpor jednotlivých článků) a odlišná míra jejich samovybíjení \cite{pohonne_jednotky}. K eliminaci tohoto jevu se využívá obvodů pro balancování vyrovnávání náboje.
-
-Pasivní balancér: Jedná se o nejběžnější a nejjednodušší metodu. Pasivní balancování spočívá v tom, že BMS k nejvíce nabitému článku připojí vybíjecí rezistor \cite{bq76952}. Přebytečná energie tohoto článku se vyzáří ve formě tepla, čímž se jeho napětí postupně srovná se zbytkem baterie. Aktivní balancér: Jde o bezztrátovou a obvodově mnohem složitější metodu. Aktivní balancér umožňuje pomocí malých DC/DC měničů cíleně přelévat energii z nejvíce nabitých článků do těch méně nabitých, čímž se zvyšuje celková účinnost systému.
+Během provozu a cyklování baterie dochází k postupnému rozvážení napětí mezi jednotlivými sériově zapojenými články. Na tento jev má vliv výrobní tolerance (rozdílná kapacita a vnitřní odpor jednotlivých článků) a odlišná míra jejich samovybíjení. K eliminaci tohoto jevu se využívá obvodů pro balancování vyrovnávání náboje.
+\begin{itemize}
+    \item Pasivní balancér: Jedná se o nejběžnější a nejjednodušší metodu. Pasivní balancování spočívá v tom, že BMS k nejvíce nabitému článku připojí vybíjecí rezistor. Přebytečná energie tohoto článku se vyzáří ve formě tepla, čímž se jeho napětí postupně srovná se zbytkem baterie.
+    \item Aktivní balancér: Jde o bezztrátovou a obvodově mnohem složitější metodu. Aktivní balancér umožňuje pomocí malých DC/DC měničů cíleně přelévat energii z nejvíce nabitých článků do těch méně nabitých, čímž se zvyšuje celková účinnost systému.
+\end{itemize}
 
 \subsection{Řízení nabíjení}
-Pro zajištění dlouhé životnosti musí probíhat nabíjení lithiových článků za přísně kontrolovaných podmínek, na které dohlíží nabíjecí obvod často v přímé součinnosti s BMS. Nabíjecí profil CC/CV: Nabíjení Li-Ion baterií probíhá dvoufázově. V první fázi je baterie nabíjena konstantním proudem, dokud napětí nedosáhne maximální povolené hranice. V tu chvíli přechází nabíječka do režimu konstantního napětí. Napětí je udržováno na přesné hranici a nabíjecí proud postupně asymptoticky klesá, dokud nedosáhne vypínací hodnoty (terminačního proudu), kdy je baterie plně nabita \cite{bq25756}. 
-
-Vliv teploty na nabíjení: Nabíjení lithiových baterií je mnohem citlivější na teplotu než jejich vybíjení \cite{pohonne_jednotky}. Nabíjení baterie při teplotách pod 0 °C vede k destrukčnímu jevu pokovování anody kovovým lithiem. Při teplotách blížících se 60 °C zase hrozí zničení baterie teplem. BMS a nabíjecí obvody proto implementují teplotní profily, které při extrémních teplotách hardwarově omezí nabíjecí proud a napětí, nebo nabíjení zcela zakážou \cite{bq25756}.
+Pro zajištění dlouhé životnosti musí probíhat nabíjení lithiových článků za přísně kontrolovaných podmínek, na které dohlíží nabíjecí obvod často v přímé součinnosti s BMS.
+\begin{itemize}
+    \item Nabíjecí profil CC/CV: Nabíjení Li-Ion baterií probíhá dvoufázově. V první fázi je baterie nabíjena konstantním proudem, dokud napětí nedosáhne maximální povolené hranice. V tu chvíli přechází nabíječka do režimu konstantního napětí. Napětí je udržováno na přesné hranici a nabíjecí proud postupně asymptoticky klesá, dokud nedosáhne vypínací hodnoty (terminačního proudu), kdy je baterie plně nabita.
+    \item Vliv teploty na nabíjení: Nabíjení lithiových baterií je mnohem citlivější na teplotu než jejich vybíjení. Nabíjení baterie při teplotách pod 0 °C vede k destrukčnímu jevu pokovování anody kovovým lithiem. Při teplotách blížících se 60 °C zase hrozí zničení baterie teplem. BMS a nabíjecí obvody proto implementují teplotní profily, které při extrémních teplotách hardwarově omezí nabíjecí proud a napětí, nebo nabíjení zcela zakážou.
+\end{itemize}
 
 \section{Typy baterií}
-Baterie jsou elektrochemické zdroje energie, které ke svému fungování využívají vratných chemických reakcí. V minulosti se osvědčily především systémy olovo-síra (Pb) a nikl-kadmium (Ni-Cd), nicméně v současné době byly tyto technologie, až na úzce specifické výjimky, nahrazeny články na bázi oxidů lithia. Starší olověné akumulátory dosahovaly energetické hustoty pouze 30 až 40 Wh/kg, systémy Ni-Cd (případně NiMH) pak disponovaly hustotou 40 až 60 Wh/kg \cite{pohonne_jednotky}. 
-
-Baterie na bázi lithia tyto hodnoty výrazně převyšují, přinášejí vysokou energetickou hustotu (objemovou i hmotnostní), vykazují nižší samovybíjení a poskytují vyšší napětí jednotlivých článků. Lithium a jeho sloučeniny jsou však choulostivé na provozní podmínky, při styku s vlhkostí snadno degradují a při porušení pracovních mezí článku (např. přebití či přehřátí) hrozí riziko zničení nebo dokonce požáru. 
-
-Při porovnávání parametrů baterií (zejména u vybíjecích a nabíjecích proudů) se ve specifikacích standardně využívá označení C (tzv. C-rate). Tento parametr vyjadřuje velikost proudu v poměru k celkové jmenovité kapacitě baterie \cite{pohonne_jednotky}. Proud o velikosti 1 C znamená, že by se daná baterie teoreticky nabila nebo vybila přesně za 1 hodinu. Například pro baterii s kapacitou 10 Ah představuje vybíjecí proud 1 C hodnotu 10 A, zatímco proud 5 C by odpovídal proudu o velikosti 50 A. Následující tabulka shrnuje a porovnává klíčové parametry nejpoužívanějších typů baterií.
+Baterie jsou elektrochemické zdroje energie, které ke svému fungování využívají vratných chemických reakcí. V minulosti se osvědčily především systémy olovo-síra (Pb) a nikl-kadmium (Ni-Cd), nicméně v současné době byly tyto technologie, až na úzce specifické výjimky, nahrazeny články na bázi oxidů lithia.
+Starší olověné akumulátory dosahovaly energetické hustoty pouze 30 až 40 Wh/kg, systémy Ni-Cd (případně NiMH) pak disponovaly hustotou 40 až 60 Wh/kg. Baterie na bázi lithia tyto hodnoty výrazně převyšují, přinášejí vysokou energetickou hustotu (objemovou i hmotnostní), vykazují nižší samovybíjení a poskytují vyšší napětí jednotlivých článků. Lithium a jeho sloučeniny jsou však choulostivé na provozní podmínky, při styku s vlhkostí snadno degradují a při porušení pracovních mezí článku (např. přebití či přehřátí) hrozí riziko zničení nebo dokonce požáru.
+Při porovnávání parametrů baterií (zejména u vybíjecích a nabíjecích proudů) se ve specifikacích standardně využívá označení C (tzv. C-rate). Tento parametr vyjadřuje velikost proudu v poměru k celkové jmenovité kapacitě baterie. Proud o velikosti 1 C znamená, že by se daná baterie teoreticky nabila nebo vybila přesně za 1 hodinu. Například pro baterii s kapacitou 10 Ah představuje vybíjecí proud 1 C hodnotu 10 A, zatímco proud 5 C by odpovídal proudu o velikosti 50 A.
+Následující tabulka shrnuje a porovnává klíčové parametry nejpoužívanějších typů baterií.
 
 \clearpage
 \begin{landscape}
 \begin{table}[htbp]
     \centering
-    \caption{Klíčové parametry nejpoužívanějších typů baterií \cite{pohonne_jednotky}}
+    \caption{Klíčové parametry nejpoužívanějších typů baterií}
     \label{tab:parametry_baterii}
-    \renewcommand{\arraystretch}{1.4}
-        \begin{tabular}{|>{\raggedright\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{3.2cm}|>{\centering\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.5cm}|}
+    \renewcommand{\arraystretch}{1.4} % Mírné zvětšení výšky řádků pro lepší čitelnost
+        \begin{tabular}{|>
+        {\raggedright\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{3.2cm}|>{\centering\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.5cm}|}
         
         \hline
         \textbf{Typ baterie} & \textbf{Energetická hustota} & \textbf{Jmenovité napětí} & \textbf{Max. napětí} & \textbf{Min. napětí} & \textbf{Max. nabíjecí proud} & \textbf{Max. vybíjecí proud} & \textbf{Cyklická životnost} \\ \hline
+        
         Pb (Olovo-síra) & 30 -- 40 Wh/kg & 2,0 V \footnote{(běžně tvoří bloky 6~V, 12~V, 24~V)} & 2,4 V & 1,75 V & 0,1 -- 0,3~C & 5 -- 15~C & 300 -- 500 \\ \hline
+        
         Ni-Cd / NiMH & 40 -- 60 Wh/kg & 1,2 V & 1,45 V & 1,0 V & 0,2 -- 1~C & 10 -- 20~C & 500 -- 1000 \\ \hline
+        
         Li-Ion (válcové) & 150 -- 250 Wh/kg & 3,7 V & 4,2 V & 2,5  V& 0,5 -- 1~C & 5 -- 10~C & 500 -- 1500 \\ \hline
+        
         Li-Pol & až 270 Wh/kg & 3,6 -- 3,7 V & 4,2 V & 3,0 V & 1 -- 5~C & až 30~C & 300 -- 500 \\ \hline
         LiFePO4 & 90 -- 120 Wh/kg & 3,2 V & 3,6 V & 1,98 V & 0,5 -- 1~C & $\sim$ 3~C & 2000 -- 5000 \\ \hline
     \end{tabular}
@@ -50,31 +62,79 @@ Při porovnávání parametrů baterií (zejména u vybíjecích a nabíjecích 
 \end{landscape}
 \clearpage
 
+
+
 \section{Výkonová elektronika}
 
 \subsection{Měniče}
-Měniče slouží ke změně parametrů elektrické energie a tvoří nezbytné rozhraní mezi zdrojem energie a zátěží. Zajišťují efektivní přeměnu přenášeného výkonu pomocí výkonových polovodičových prvků, které pracují výhradně ve spínacím režimu pro minimalizaci tepelných ztrát. K plynulému řízení výstupního napětí a proudu se využívá pulzně-šířková modulace, při které se periodicky mění poměr doby sepnutí vůči celkové periodě, takzvaná střída \cite{stejnosmerne_pohony, ridici_cleny}. V bateriových systémech se využívají následující základní topologie:
-
+Měniče slouží ke změně parametrů elektrické energie a tvoří nezbytné rozhraní mezi zdrojem energie a zátěží. Zajišťují efektivní přeměnu přenášeného výkonu pomocí výkonových polovodičových prvků, které pracují výhradně ve spínacím režimu pro minimalizaci tepelných ztrát. K plynulému řízení výstupního napětí a proudu se využívá pulzně-šířková modulace, při které se periodicky mění poměr doby sepnutí vůči celkové periodě, takzvaná střída. V bateriových systémech se využívají následující základní topologie:
 \begin{itemize}
-    \item Snižující měnič: Tento typ měniče slouží k transformaci vyššího vstupního napětí na napětí nižší. Základní obvod se skládá ze spínacího tranzistoru, zpětné nulové diody a akumulační tlumivky s filtračním kondenzátorem \cite{stejnosmerne_pohony}. Střední hodnota výstupního napětí je přímo úměrná střídě řídicího signálu. Proud zátěží má typicky pilovitý průběh, jehož zvlnění závisí na spínacím kmitočtu a velikosti indukčnosti tlumivky. Zvyšující měnič: Pracuje na opačném principu a dokáže z nižšího vstupního napětí vytvořit napětí vyšší. V bateriových aplikacích se využívá typicky v situacích, kdy napětí baterie při vybíjení klesá pod úroveň vyžadovanou zátěží, případně při rekuperaci nebo nabíjení baterie s vyšším počtem článků v sérii ze zdroje s nižším napětím \cite{pohonne_jednotky}.
-    
-    \item H-můstek: V moderních obvodech pro správu a řízení nabíjení (jako je například integrovaný kontrolér BQ25756) se zapojení H-můstku využívá ve funkci synchronního zvyšujícího-snižujícího měniče \cite{bq76952}. Výkonová část se skládá ze čtyř tranzistorů, mezi jejichž uzly je zapojena jedna centrální akumulační tlumivka. Toto zapojení v sobě kombinuje funkci snižujícího i zvyšujícího měniče a umožňuje naprosto plynulý přechod mezi oběma stavy. Pokud je vstupní napětí vyšší než napětí baterie, obvod pracuje ve snižovacím režimu a spínají pouze tranzistory na vstupní straně tlumivky. Pokud je napětí nižší, přejde do zvyšovacího režimu a spínají tranzistory na straně výstupní \cite{bq76952}.
+    \item Snižující měnič: Tento typ měniče slouží k transformaci vyššího vstupního napětí na napětí nižší. Základní obvod se skládá ze spínacího tranzistoru, zpětné nulové diody a akumulační tlumivky s filtračním kondenzátorem. Střední hodnota výstupního napětí je přímo úměrná střídě řídicího signálu. Proud zátěží má typicky pilovitý průběh, jehož zvlnění závisí na spínacím kmitočtu a velikosti indukčnosti tlumivky.
+    \item Zvyšující měnič: Pracuje na opačném principu a dokáže z nižšího vstupního napětí vytvořit napětí vyšší. V bateriových aplikacích se využívá typicky v situacích, kdy napětí baterie při vybíjení klesá pod úroveň vyžadovanou zátěží, případně při rekuperaci nebo nabíjení baterie s vyšším počtem článků v sérii ze zdroje s nižším napětím.
+    \item H-můstek: V moderních obvodech pro správu a řízení nabíjení (jako je například integrovaný kontrolér BQ25756) se zapojení H-můstku využívá ve funkci synchronního zvyšujícího-snižujícího měniče. Výkonová část se skládá ze čtyř tranzistorů, mezi jejichž uzly je zapojena jedna centrální akumulační tlumivka. Toto zapojení v sobě kombinuje funkci snižujícího i zvyšujícího měniče a umožňuje naprosto plynulý přechod mezi oběma stavy. Pokud je vstupní napětí vyšší než napětí baterie, obvod pracuje ve snižovacím režimu a spínají pouze tranzistory na vstupní straně tlumivky. Pokud je napětí nižší, přejde do zvyšovacího režimu a spínají tranzistory na straně výstupní
 \end{itemize}
 
 \subsection{Měření proudu}
-Pro správnou funkci zpětnovazební regulace a pro zajištění rychlých nadproudových a zkratových ochran je nutné přesně a s dostatečnou dynamikou snímat proud tekoucí obvodem. K tomu se v praxi využívají dvě primární metody \cite{pohonne_jednotky}:
-
-Bočník: Odporový bočník (shunt) představuje nejjednodušší metodu měření stejnosměrného i střídavého proudu. Jedná se o velmi přesný, nízkoindukční rezistor zařazený přímo do silové cesty. Procházející proud na něm vytváří podle Ohmova zákona úbytek napětí, který je následně vyhodnocován. Zásadní nevýhodou je ovšem přímá úměra mezi odporem a vznikajícím ztrátovým teplem ($P=R \cdot I^2$). Pro měření vysokých proudů se proto musí volit bočníky s extrémně malým odporem (v řádu miliohmů), což vede k tomu, že užitečný měřicí signál je velmi slabý. Tento slabý napěťový signál je nutné zesílit a pečlivě filtrovat pomocí dolní propusti, aby se odstranilo vysokofrekvenční rušení ze spínání měniče před jeho vstupem do řídicí elektroniky. Tato metoda navíc neposkytuje galvanické oddělení \cite{pohonne_jednotky}.
-
-Hallova sonda: Proudové čidlo fungující na principu Hallova jevu měří intenzitu magnetického pole, které vzniká v okolí vodiče protékaného proudem \cite{AllegroMicroSystems2024}. Zásadní výhodou této metody je dokonalé galvanické oddělení měřicích obvodů od silové části bez vložení dodatečného odporu do obvodu zátěže. Senzory na bázi Hallova jevu nezpůsobují žádné tepelné ztráty měřeným proudem a poskytují dostatečnou frekvenční šířku pásma i pro detekci rychlých změn u spínaných měničů (typicky v řádu stovek kHz).
+Pro správnou funkci zpětnovazební regulace a pro zajištění rychlých nadproudových a zkratových ochran je nutné přesně a s dostatečnou dynamikou snímat proud tekoucí obvodem. K tomu se v praxi využívají dvě primární metody:
+\begin{itemize}
+    \item Bočník: Odporový bočník (shunt) představuje nejjednodušší metodu měření stejnosměrného i střídavého proudu. Jedná se o velmi přesný, nízkoindukční rezistor zařazený přímo do silové cesty. Procházející proud na něm vytváří podle Ohmova zákona úbytek napětí, který je následně vyhodnocován. Zásadní nevýhodou je ovšem přímá úměra mezi odporem a vznikajícím ztrátovým teplem ($P=R*I^2$). Pro měření vysokých proudů se proto musí volit bočníky s extrémně malým odporem (v řádu miliohmů), což vede k tomu, že užitečný měřicí signál je velmi slabý. Tento slabý napěťový signál je nutné zesílit a pečlivě filtrovat pomocí dolní propusti, aby se odstranilo vysokofrekvenční rušení ze spínání měniče před jeho vstupem do řídicí elektroniky. Tato metoda navíc neposkytuje galvanické oddělení.
+    \item Hallova sonda: Proudové čidlo fungující na principu Hallova jevu měří intenzitu magnetického pole, které vzniká v okolí vodiče protékaného proudem. Zásadní výhodou této metody je dokonalé galvanické oddělení měřicích obvodů od silové části bez vložení dodatečného odporu do obvodu zátěže. Senzory na bázi Hallova jevu nezpůsobují žádné tepelné ztráty měřeným proudem a poskytují dostatečnou frekvenční šířku pásma i pro detekci rychlých změn u spínaných měničů (typicky v řádu stovek kHz)
+\end{itemize}
 
 \subsection{Kvadranty BLDC}
-Pracovní stavy každého elektrického pohonu lze přehledně znázornit v pravoúhlé souřadnicové soustavě, kde vodorovná osa představuje mechanický moment a svislá osa úhlovou rychlost. Tyto osy rozdělují rovinu na čtyři pracovní kvadranty, které exaktně definují tok výkonu mezi elektrickým strojem a zátěží \cite{elektricke_pohony}. Výsledný mechanický výkon pohonu je dán součinem jeho momentu a úhlové rychlosti. 
-
-V prvním a třetím kvadrantu mají moment i rychlost shodné znaménko, výsledný mechanický výkon je tedy kladný. Tento stav se nazývá motorický režim, kdy elektrický stroj odebírá elektrickou energii ze zdroje a přeměňuje ji na mechanickou práci, kterou pohání připojenou zátěž směrem vpřed nebo vzad. Ve druhém a čtvrtém kvadrantu mají moment a rychlost opačná znaménka, což znamená, že výsledný mechanický výkon vychází záporný. Tento stav se označuje jako generátorický, případně brzdný režim. Stroj v tomto režimu aktivně brzdí, odebírá kinetickou nebo potenciální energii z poháněného mechanismu, chová se jako alternátor a přeměňuje mechanickou práci zpět na elektrickou energii \cite{elektricke_pohony}.
-
-Moderní bezkartáčové motory, v odborné literatuře označované jako elektronicky komutované motory, jsou řízeny prostřednictvím třífázových polovodičových střídačů. Tato topologie výkonové elektroniky umožňuje naprosto plynulý čtyřkvadrantový provoz. Pohon tak dokáže zcela spojitě přecházet z motorického do generátorického režimu v obou směrech otáčení bez nutnosti použití reverzačních stykačů nebo mechanických brzd \cite{ridici_cleny}. Pokud se motor nachází v generátorickém režimu, generovaná energie proudí přes výkonový měnič zpět směrem k napájecímu zdroji. V bateriových aplikacích je možné tuto energii využít ke zpětnému dobíjení akumulátoru, což se označuje jako rekuperace, a vede to ke zvýšení celkové energetické účinnosti \cite{pohonne_jednotky}. 
-
-Celý systém však musí být elektronicky navržen tak, aby byl nadřazený napájecí zdroj schopen tento generovaný zpětný proud bezpečně pojmout. Kritická a vysoce riziková situace nastává ve chvíli, kdy napájecí zdroj nedokáže proud absorbovat. K tomu typicky dochází při použití běžných jednocestných síťových zdrojů, nebo u bateriových systémů ve chvíli, kdy je baterie plně nabitá a systém správy baterie zásahem svých hardwarových ochran odpojí nabíjecí cestu k článkům. Kinetická energie rotující zátěže je motorem nadále přeměňována na elektrický proud, který se hromadí ve stejnosměrném napájecím meziobvodu a nemá kam odtékat. Následkem toho začne na svorkách měniče a na vstupních filtračních kondenzátorech extrémně strmě narůstat napětí. Tato prudká napěťová špička ve zlomku sekundy vysoce překročí maximální povolené provozní napětí použitých elektronických součástek a způsobí nevratnou destrukci výkonových tranzistorů, měřicích obvodů i samotného řídicího čipu měniče \cite{pohonne_jednotky}.
+Pracovní stavy každého elektrického pohonu lze přehledně znázornit v pravoúhlé souřadnicové soustavě, kde vodorovná osa představuje mechanický moment a svislá osa úhlovou rychlost. Tyto osy rozdělují rovinu na čtyři pracovní kvadranty, které exaktně definují tok výkonu mezi elektrickým strojem a zátěží. Výsledný mechanický výkon pohonu je dán součinem jeho momentu a úhlové rychlosti.
+V prvním a třetím kvadrantu mají moment i rychlost shodné znaménko, výsledný mechanický výkon je tedy kladný. Tento stav se nazývá motorický režim, kdy elektrický stroj odebírá elektrickou energii ze zdroje a přeměňuje ji na mechanickou práci, kterou pohání připojenou zátěž směrem vpřed nebo vzad.
+Ve druhém a čtvrtém kvadrantu mají moment a rychlost opačná znaménka, což znamená, že výsledný mechanický výkon vychází záporný. Tento stav se označuje jako generátorický, případně brzdný režim. Stroj v tomto režimu aktivně brzdí, odebírá kinetickou nebo potenciální energii z poháněného mechanismu, chová se jako alternátor a přeměňuje mechanickou práci zpět na elektrickou energii.
+Moderní bezkartáčové motory, v odborné literatuře označované jako elektronicky komutované motory, jsou řízeny prostřednictvím třífázových polovodičových střídačů. Tato topologie výkonové elektroniky umožňuje naprosto plynulý čtyřkvadrantový provoz. Pohon tak dokáže zcela spojitě přecházet z motorického do generátorického režimu v obou směrech otáčení bez nutnosti použití reverzačních stykačů nebo mechanických brzd.
+Pokud se motor nachází v generátorickém režimu, generovaná energie proudí přes výkonový měnič zpět směrem k napájecímu zdroji. V bateriových aplikacích je možné tuto energii využít ke zpětnému dobíjení akumulátoru, což se označuje jako rekuperace, a vede to ke zvýšení celkové energetické účinnosti. Celý systém však musí být elektronicky navržen tak, aby byl nadřazený napájecí zdroj schopen tento generovaný zpětný proud bezpečně pojmout.
+Kritická a vysoce riziková situace nastává ve chvíli, kdy napájecí zdroj nedokáže proud absorbovat. K tomu typicky dochází při použití běžných jednocestných síťových zdrojů, nebo u bateriových systémů ve chvíli, kdy je baterie plně nabitá a systém správy baterie zásahem svých hardwarových ochran odpojí nabíjecí cestu k článkům. Kinetická energie rotující zátěže je motorem nadále přeměňována na elektrický proud, který se hromadí ve stejnosměrném napájecím meziobvodu a nemá kam odtékat. Následkem toho začne na svorkách měniče a na vstupních filtračních kondenzátorech extrémně strmě narůstat napětí. Tato prudká napěťová špička ve zlomku sekundy vysoce překročí maximální povolené provozní napětí použitých elektronických součástek a způsobí nevratnou destrukci výkonových tranzistorů, měřicích obvodů i samotného řídicího čipu měniče.
 
 \section{Přehled existujících řešení BMS}
+
+
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{rl}
+\toprule
+\multicolumn{2}{c}{\textbf{Specification \cite{cubemars_web}}} \\
+\midrule
+Application & Foot Robots, Exoskeleton Robots, AGV \\
+Control Method & FOC \\
+Temperature Range & -20$\sim$50$^\circ$C \\
+Winding Type & star \\
+Insulation Level & C \\
+Insulation Voltage Withstand & 1000V 5mA/2s \\
+Insulation Resistance & 1000V 10M$\Omega$ \\
+Pole Pairs & 21 \\
+Reduction Ratio & 9:1 \\
+Number of Slots & 36 \\
+Temperature Sensor & NTC MF51B 103F3950 \\
+Max Torque Density (Nm/kg) & 86 \\
+Inner Ring Encoder Type & Magnetic \\
+Inner Ring Encoder Resolution & 21bit \\
+Outer Ring Encoder Type & Magnetic \\
+Outer Ring Encoder Resolution & 15bit \\
+Number of Encoder & 2 \\
+\midrule
+Rated Voltage (v) & 48 \\
+No-load speed (rpm) & 320 \\
+Rated Torque (Nm) & 18 \\
+Rated Speed (rpm) & 235 \\
+Rated Current (ADC) & 10.7 \\
+Peak Torque (Nm) & 53 \\
+Peak Current (ADC) & 31.9 \\
+KV (rpm/V) & 60 \\
+KT (Nm/A) & 0.16 \\
+KE V/krpm & 16.7 \\
+Phase to phase resistance m$\Omega$ & 248 \\
+Phase to phase Inductance $\mu$H & 213 \\
+Rotor Inertia (gcm$^2$) & 1002 \\
+Motor constant (Nm/$\sqrt{\text{W}}$) & 0.32 \\
+Mechanical Time Constant (ms) & 0.5 \\
+Electrical Time Constant (ms) & 0.93 \\
+Motor Weight (g) & 940 \\
+\bottomrule
+\end{tabular}
+\end{table}
