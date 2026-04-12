@@ -48,11 +48,9 @@
 	...anglicky...
 	} % vyrobi i citaci
 
-\acknowledgements{
-	Prohlášení...
-	}{
-	Poděkování..
-	} % vlozi prohlaseni a podekovani
+\acknowledgements
+{Prohlašuji, že tato práce je mým původním dílem, vypracoval jsem ji samostatně pod vedením vedoucího práce a s použitím odborné literatury a dalších informačních zdrojů, které jsou všechny citovány v práci a uvedeny v seznamu literatury. Dále prohlašuji, že jsem při zpracování práce využil nástroj umělé inteligence NotebookLM, Gemini a ChatGPT za účelem pomoci s rešerší, návrhem elektroniky a psaním textu, přičemž veškeré výstupy jsem kriticky zhodnotil a nesu za ně plnou autorskou odpovědnost. Jako autor uvedené práce dále prohlašuji, že v souvislosti s vytvořením této práce jsem neporušil autorská práva třetích osob, zejména jsem nezasáhl nedovoleným způsobem do cizích autorských práv osobnostních, a jsem si plně vědom následků porušení ustanovení § 11 a následujících autorského zákona č. 121/2000 Sb., včetně možných trestněprávních důsledků.}
+{Rád bych poděkoval svému vedoucímu práce Ing. Michaelu Šulcovi za vedení, pravidelné konzultace, věcné návrhy a připomínky a hodnocení jednotlivých etap tvorby a psaní bakalářské práce.} % vlozi prohlaseni a podekovani
 
 
 \vutpagestyle % prepise styl stranky, vlozi obsah
@@ -61,11 +59,17 @@
 %%%%%%%%%%%%%%%%%%%%% PROSTOR PRO KAPITOLY PRACE %%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\input{chapters/1-uvod.tex} % vlozi kapitolu uvod
-\input{chapters/2-reserse.tex} % vlozi kapitolu uvod
-\input{chapters/3_algoritmy}% vlozi kapitolu 2
+\input{chapters/0-uvod} % vlozi kapitolu uvod
 
-\input{chapters/7_zaver} % vlozi zaver
+\input{chapters/1-reserse}
+\input{chapters/2-demonstrator}
+\input{chapters/3-specifikace}
+\input{chapters/4-shcema}
+\input{chapters/5-DPS}
+\input{chapters/6-testovani}
+\input{chapters/7-aplikace}
+
+\input{chapters/0-zaver} % vlozi zaver
 
 
 % Pokud preferujete bibitem
@@ -75,8 +79,8 @@
 %\printbibliography[heading=bibintoc,title={References}] % Pokud preferujete References namísto Bibliography
 \printbibliography[heading=bibintoc] % zakomentovat při bibitem
 
-\input{chapters/abbreviations}
-\input{chapters/8-Prilohy}
+\input{chapters/0-zkratky}
+\input{chapters/0-prilohy}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
