@@ -1,73 +1,38 @@
 \chapter{Cíle a specifikace}
 \label{chap:specifikace}
 
-\section{Specifikace zařízení}
+\section{Motivace a koncepce řešení}
+Důvodem pro výběr tohoto tématu bakalářské práce byla má předchozí zkušenost s BLDC motorem CubeMars AK10-9 V3.0 KV60. Během jeho nasazení v jedné z aplikací motor působil konstantním momentem, přičemž plynule přecházel z motorického do generátorického (brzdného) režimu \cite{elektricke_pohony}. Pro napájení jsem využíval laboratorní zdroj RIDEN RD6030 (60 V, 30 A), který ovšem nedokázal fungovat jako proudový spotřebič (sink) a přijímat energii zpět. Jak již bylo rozebráno v teoretické rešerši, pokud nadřazený zdroj nedokáže absorbovat generovaný zpětný proud, hromadí se tato energie ve stejnosměrném napájecím meziobvodu a nemá kam odtékat. Následkem toho začne na napájecí lince extrémně strmě narůstat napětí, což v mém případě vedlo k destrukci vstupního měniče na připojené řídicí desce \cite{stejnosmerne_pohony, ridici_cleny}.
 
-\begin{itemize}
-    \item Použití v robotice s BLDC motory
-    \item Vout = 30-52 V, Iout = 10 A
-    \item Možnost rekuperace
-    \item Přepěťová, podpěťová a nadproudová ochrana
-    \item Balancování
-    \item Měření výstupního proudu
-    \item Komunikace s PC pro možnost vizualizace
-\end{itemize}
+Jako první provizorní řešení jsem vyzkoušel paralelní připojení reostatu k motoru. Toto zapojení sice fungovalo, ale jednalo se o značně neelegantní a energeticky ztrátový přístup. Za nejlepší a nejefektivnější řešení jsem proto vyhodnotil použití bateriového systému, který by umožnil rekuperovanou energii nevyhazovat ve formě tepla, ale bezpečně ji uložit pro opětovné využití v motorickém režimu \cite{stejnosmerne_pohony, pohonne_jednotky}. To se stalo hlavní motivací pro návrh a vývoj vlastního pokročilého bateriového systému pro napájení tohoto typu zátěže.
+
+Řídicí elektronika motoru CubeMars AK10-9 dokáže pracovat v širokém rozsahu vstupního napětí, přičemž její maximální přípustné pracovní napětí je specifikováno na 52 V \cite{cubemars}. Z toho důvodu nebylo nutné na BMS desku přidávat dodatečný výstupní měnič pro napájení motoru, což celý systém a tok rekuperačního proudu výrazně zjednodušuje. Mým cílem bylo dosáhnout co nejvyššího napětí, a proto jsem zvolil konfiguraci 12 lithiových článků zapojených v sérii (12S). Tato konfigurace poskytuje výstupní napětí $V_{out}$ v rozmezí 30 až 50,4 V, což se bezpečně vejde do limitů motoru. Aby bylo možné dodávat požadované vysoké proudy z baterie tvořené pouze jedním článkem paralelně (konfigurace 12S1P), rozhodl jsem se pro použití článků typu Li-Pol. Ty běžně disponují extrémní proudovou zatížitelností s vybíjecími proudy dosahujícími hodnot až 30C \cite{pohonne_jednotky}, což byla pro tuto prostorově úspornou koncepci jediná reálná možnost.
 
 \clearpage
 
+\section{Specifikace zařízení}
+Požadavky a cílové specifikace na finální systém správy baterie (12S Charger EVM) lze shrnout do následujících bodů:
+\begin{itemize}
+    \item \textbf{Primární použití:} Napájení BLDC motorů v robotice s plnou podporou rekuperace kinetické energie .
+    \item \textbf{Výstupní parametry:} Pracovní napětí $V_{out}$ = 30 až 50,4 V, trvalý výstupní proud $I_{out}$ = 10 A.
+    \item \textbf{Nabíjení:} Možnost nabíjení systému ze standardizovaných stejnosměrných zdrojů s napětím 12 V, 24 V, 36 V nebo 48 V.
+    \item \textbf{Ochranné funkce:} Implementace nezávislé přepěťové, podpěťové a nadproudové ochrany k zajištění bezpečnosti lithiových článků    .
+    \item \textbf{Teplotní management:} Měření a kontrola teploty přímo na bateriovém packu, nabíjecím obvodu i na výkonové ochraně.
+    \item \textbf{Balancování:} Integrace systému pro aktivní či pasivní vyrovnávání napětí článků.
+    \item \textbf{Měření a komunikace:} Přesné snímání výstupních i nabíjecích proudů, programová nastavitelnost veškerých klíčových mezí (proudy, napětí, teploty) a podpora datové komunikace s PC pro možnost vizualizace a ladění v reálném čase.
+\end{itemize}
+
+\vfill
+
 \section{Specifikace motoru}
-
-\begin{table}[htbp]
-    \centering
-    \caption{Specifikace CubeMars AK10-9 V3.0 KV60 \cite{cubemars_web}}
-    \label{tab:cubemars_specs}
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{rl}
-        \toprule
-        Application & Foot Robots, Exoskeleton Robots, AGV \\
-        Control Method & FOC \\
-        Temperature Range & -20$\sim$50$^\circ$C \\
-        Winding Type & star \\
-        Insulation Level & C \\
-        Insulation Voltage Withstand & 1000V 5mA/2s \\
-        Insulation Resistance & 1000V 10M$\Omega$ \\
-        Pole Pairs & 21 \\
-        Reduction Ratio & 9:1 \\
-        Number of Slots & 36 \\
-        Temperature Sensor & NTC MF51B 103F3950 \\
-        Max Torque Density (Nm/kg) & 86 \\
-        Inner Ring Encoder Type & Magnetic \\
-        Inner Ring Encoder Resolution & 21bit \\
-        Outer Ring Encoder Type & Magnetic \\
-        Outer Ring Encoder Resolution & 15bit \\
-        Number of Encoder & 2 \\
-        \midrule
-        Rated Voltage (v) & 48 \\
-        No-load speed (rpm) & 320 \\
-        Rated Torque (Nm) & 18 \\
-        Rated Speed (rpm) & 235 \\
-        Rated Current (ADC) & 10.7 \\
-        Peak Torque (Nm) & 53 \\
-        Peak Current (ADC) & 31.9 \\
-        KV (rpm/V) & 60 \\
-        KT (Nm/A) & 0.16 \\
-        KE V/krpm & 16.7 \\
-        Phase to phase resistance m$\Omega$ & 248 \\
-        Phase to phase Inductance $\mu$H & 213 \\
-        Rotor Inertia (gcm$^2$) & 1002 \\
-        Motor constant (Nm/$\sqrt{\text{W}}$) & 0.32 \\
-        Mechanical Time Constant (ms) & 0.5 \\
-        Electrical Time Constant (ms) & 0.93 \\
-        Motor Weight (g) & 940 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
+Pro dokreslení výkonových nároků navrhovaného BMS modulu uvádím specifikace a analytické charakteristiky motoru CubeMars, pro který je systém primárně koncipován. Tabulka \ref{tab:cubemars_specs} shrnuje jeho klíčové elektrické a mechanické parametry a obrázek \ref{fig:cubemars_graf} vizualizuje účinnostní a momentové závislosti.
 
 \begin{figure}[H] 
 	\begin{center}
-		\includegraphics[width=1\textwidth]{images/CubeMars analytický graf.jpg}
+		\includegraphics[width=0.8\textwidth]{images/CubeMars analytický graf.jpg}
 	\end{center}
-	\caption[CubeMars analytický graf]{CubeMars analytický graf \cite{cubemars_web}}
+	\caption[Analytický graf motoru CubeMars AK10-9 V3.0 KV60]{Analytický graf motoru CubeMars AK10-9 V3.0 KV60 při napětí 48 V DC \cite{cubemars_web}}
 	\label{fig:cubemars_graf}
 \end{figure}
+
+\begin{table}[H] \centering \caption{Specifikace CubeMars AK10-9 V3.0 KV60 \cite{cubemars_web}} \label{tab:cubemars_specs} \renewcommand{\arraystretch}{1.3} \begin{tabular}{rl} \toprule Application & Foot Robots, Exoskeleton Robots, AGV \\ Control Method & FOC \\ Temperature Range & -20 $\sim$ 50 $^\circ$ C \\ Winding Type & star \\ Insulation Level & C \\ Insulation Voltage Withstand & 1000V 5mA/2s \\ Insulation Resistance & 1000V 10M $\Omega$  \\ Pole Pairs & 21 \\ Reduction Ratio & 9:1 \\ Number of Slots & 36 \\ Temperature Sensor & NTC MF51B 103F3950 \\ Max Torque Density (Nm/kg) & 86 \\ Inner Ring Encoder Type & Magnetic \\ Inner Ring Encoder Resolution & 21bit \\ Outer Ring Encoder Type & Magnetic \\ Outer Ring Encoder Resolution & 15bit \\ Number of Encoder & 2 \\ \midrule Rated Voltage (V) & 48 \\ No-load speed (rpm) & 320 \\ Rated Torque (Nm) & 18 \\ Rated Speed (rpm) & 235 \\ Rated Current (ADC) & 10.7 \\ Peak Torque (Nm) & 53 \\ Peak Current (ADC) & 31.9 \\ KV (rpm/V) & 60 \\ KT (Nm/A) & 0.16 \\ KE V/krpm & 16.7 \\ Phase to phase resistance m $\Omega$  & 248 \\ Phase to phase Inductance  $\mu$ H & 213 \\ Rotor Inertia (gcm $^2$ ) & 1002 \\ Motor constant (Nm/ $\sqrt{\text{W}}$ ) & 0.32 \\ Mechanical Time Constant (ms) & 0.5 \\ Electrical Time Constant (ms) & 0.93 \\ Motor Weight (g) & 940 \\ \bottomrule \end{tabular} \end{table}
