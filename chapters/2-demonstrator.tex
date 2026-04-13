@@ -1,2 +1,70 @@
-\chapter{Zjednodušený model 2S BMS}
+\chapter{Demonstrátor 2S Charger EVM}
 \label{chap:demonstrator}
+
+\section{Návrh modulu}
+
+Na základě poznatků získaných z teoretické rešerše a průzkumu trhu jsem se rozhodl, že než přistoupím k samotnému designu zamýšleného BMS pro BLDC motory (kde budou dosahována napětí i proudy výrazně vyšší než u mých dosavadních návrhů), vytvořím nejprve menší 2S BMS modul. Na tomto demonstrátoru si prakticky ověřím nabyté znalosti, získám potřebné zkušenosti a zpětnou vazbu z testování. Návrh finálního BMS bude následovat až po úspěšném otestování tohoto modulu. Celé schéma zapojení tohoto modulu je pro úplnost uvedeno v příloze práce.
+
+Rozhodl jsem se pro využití diskrétního řešení se samostatnými integrovanými obvody pro ochranu a balancér. U systémů s vyšším výkonem bývá sice standardem sdružení těchto funkcí do jednoho integrovaného obvodu, avšak pro účely tohoto demonstrátoru byly obvody rozděleny. Deska modulu primárně obsahuje nabíjecí IC, balancér, ochranu a výstupní zvyšující měnič (Step-up). Celá deska je napájena napětím 12 V a na svém výstupu rovněž poskytuje 12 V. Z blokového schématu (viz obr. \ref{fig:2S_diagram}) je patrná koncepce toku energie. Když je k desce připojen vstupní napájecí zdroj, bateriové články se nabíjejí a zároveň je výstupních 12 V napájeno přímo ze vstupního zdroje, přičemž výstupní zvyšující měnič je v tomto stavu vypnutý. Jakmile dojde k odpojení vstupního zdroje, výstupní měnič se zapne a z napětí baterie (které se pohybuje v rozsahu 5 - 8,2 V) začne stabilizovat výstupních 12 V. Všechny komponenty mají své pracovní hodnoty nastaveny pevně (hardwarově) a na desce neprobíhá žádná datová komunikace.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=0.7\textwidth]{images/2S Charger EVM diagram.png}
+	\end{center}
+	\caption[Blokové schéma modulu 2S Charger EVM]{Blokové schéma modulu 2S Charger EVM}
+	\label{fig:2S_diagram}
+\end{figure}
+
+Pro řízení nabíjení byl zvolen integrovaný obvod BQ25306 od společnosti Texas Instruments. Jedná se o samostatný synchronní snižující (buck) nabíječ určený pro 1 až 2 sériově zapojené lithiové články \cite{bq25306}. Při jeho výběru byla kromě technických parametrů zohledněna i dobrá dostupnost a preference zavedeného západního výrobce. Tento čip umožňuje sledování teploty baterie pomocí NTC termistoru a dokáže přerušit nabíjení, pokud se teplota dostane mimo bezpečný rozsah \cite{bq25306}. Ačkoliv do tohoto demonstrátoru teplotní kontrola nakonec zaintegrována nebyla, jedná se o klíčovou funkci, kterou zakomponuji do finálního návrhu BMS.
+
+Výstupní obvod je realizován zvyšujícím měničem (topologie Step-up) TPS61088, rovněž od společnosti Texas Instruments \cite{tps61088}. Měnič pochází od stejného výrobce, má výbornou dostupnost a je schopen spínat proudy až 10 A \cite{tps61088}. Stejně jako v případě nabíječky je jeho výstupní napětí hardwarově nastaveno na pevnou hodnotu a nevyžaduje datovou komunikaci. Povolovací vstup měniče (Enable) je logicky invertovaně zapojen na vstupní napětí, což zajišťuje výše popsané chování – měnič se aktivuje výhradně při výpadku napájení z hlavního zdroje.
+
+Ochranu článků na desce zajišťuje obvod HY2120-CB od výrobce Hycon Technology \cite{hy2120}. Tento integrovaný obvod nepřetržitě monitoruje maximální a minimální napětí článků. Podle specifikace verze "CB" zasahuje ochrana proti přebití (overcharge) při dosažení napětí 4,28 V a proti podvybití (overdischarge) při poklesu na 2,90 V \cite{hy2120}. Dále obvod měří úbytek napětí na spínacích MOSFET tranzistorech v silové cestě, z čehož odvozuje protékající proud a zajišťuje tak ochranu proti nadproudu a zkratu \cite{hy2120}. Tento čip byl zvolen zejména proto, že je velmi oblíbený a hojně se vyskytuje na běžně dostupných komerčních BMS deskách pro hobby využití (např. v obchodech LaskaKit nebo Drátek).
+
+Jako poslední jsou na desce osazeny dva balancovací obvody Hycon HY2213-BB3A, přičemž každý z nich obsluhuje jeden bateriový článek \cite{hy2213}. Systém funguje na pasivním principu vyrovnávání napětí \cite{hy2213}. Pokud napětí na daném článku překročí hranici detekce přebití (overcharge detection voltage), která v tomto případě činí 4,2 V, obvod sepne připojený rezistor o hodnotě 20 $\Omega$ \cite{hy2213}. Přes tento rezistor se článek cíleně vybíjí a přebytečná energie se mění na teplo. Podobně jako ochranný obvod je i tento balancovací čip standardně využíván na dostupných modulech pro hobby elektroniku.
+
+
+
+
+\section{Testování modulu a vyhodnocení}
+Po úspěšném osazení desky plošných spojů jsem přistoupil k oživování a sérii funkčních testů, které měly za cíl ověřit chování navrženého obvodu v různých pracovních režimech. Testování bylo rozděleno do pěti dílčích měření.
+
+\subsection{Test 1: Oživení bez připojené baterie}
+Při prvním testu byl k desce připojen pouze vstupní napájecí zdroj $V_{in} = 12\text{ V}$. Na výstup $V_{out}$ byl jako simulace zátěže připojen rezistor s hodnotou $47\text{ }\Omega$. Baterie do obvodu zapojena nebyla. 
+\begin{itemize}
+    \item \textbf{Měření:} Vstupní proud činil $I_{in} = 0,26\text{ A}$. Tento proud protékal primárně přímo do výstupní zátěže. 
+    \item \textbf{Napětí na bateriovém konektoru:} Na svorce celkového napětí bylo naměřeno $V_2 = 8,25\text{ V}$. Na středním vývodu $V_1$ bylo naměřeno měkké napětí v rozmezí $3\text{ až }4\text{ V}$ vůči $V_{ss} = 0\text{ V}$. Toto chování je způsobeno absencí skutečných článků, přičemž naměřené úrovně představují pouze parazitně nabité kapacity a mírné průniky napětí přes obvody.
+\end{itemize}
+
+\subsection{Test 2: Nabíjení a současné napájení zátěže}
+V druhém testu byla připojena simulovaná zátěž $47\text{ }\Omega$ i bateriový pack. 
+\begin{itemize}
+    \item \textbf{Měření:} Po připojení baterie (bez vstupního napájení) byl výstup modulu odpojený, jelikož se ochranný obvod nacházel v zavřeném stavu. 
+    \item Po připojení zdroje $V_{in} = 12\text{ V}$ se ochrana otevřela a celkový odběr ze zdroje stoupl na $I_{in} = 0,97\text{ A}$. Vstupní proud se dělil na proud tekoucí do zátěže a proud nabíjející baterii. Přepočtený nabíjecí proud dosahoval hodnoty cca $1\text{ A}$, což přesně odpovídá hardwarovému nastavení integrovaného obvodu BQ25306 \cite{bq25306}.
+    \item \textbf{Napětí na výstupech:} Na hlavním výstupu bylo naměřeno $V_{out} = 11,63\text{ V}$. Pokles oproti vstupním $12\text{ V}$ je dán úbytkem napětí na blokační diodě. Na výstupu zvyšujícího měniče (step-up) bylo naměřeno $7,8\text{ V}$. Ačkoliv byl samotný měnič vypnutý, jeho vnitřní topologie propouštěla napětí baterie přes akumulační tlumivku a diodu směrem k výstupu. 
+    \item \textbf{Napětí článků:} Na svorce $V_2$ bylo $8,14\text{ V}$ a na $V_1$ přesně polovičních $4,08\text{ V}$.
+\end{itemize}
+
+\subsection{Test 3: Průběh nabíjecího profilu}
+Třetí test se zaměřil na ověření správné funkce nabíjecího algoritmu BQ25306 za absence vnější zátěže. 
+\begin{itemize}
+    \item \textbf{Měření:} Při napájení $V_{in} = 12\text{ V}$ činil vstupní proud $I_{in} = 0,73\text{ A}$. Energie proudila výhradně do baterie formou nabíjení s konstantním proudem cca $1\text{ A}$ (režim CC).
+    \item Jakmile celkové napětí článků ($V_2$) dosáhlo hodnoty $8,37\text{ V}$, přešel nabíjecí obvod automaticky do režimu konstantního napětí (režim CV), při kterém udržoval napětí a nabíjecí proud postupně asymptoticky klesal \cite{bq25306}. Tento proces pokračoval korektně až do chvíle, kdy se $I_{in}$ snížil na $0\text{ A}$ a nabíjení bylo obvodem ukončeno.
+\end{itemize}
+
+\subsection{Test 4: Ochrana proti podvybití}
+Pro test vybíjení byl modul odpojen od napájení a napájen výhradně z baterie. K otestování minimálního vypínacího napětí byla na výstup připojena vyšší zátěž vytvořená paralelním spojením tří $47\text{ }\Omega$ rezistorů. Podle rovnice pro paralelní řazení odporů činil celkový odpor zátěže $R_z = \frac{47}{3} = 15,67\text{ }\Omega$.
+\begin{itemize}
+    \item \textbf{Měření:} Deska dodávala energii do zátěže, dokud napětí na baterii nezačalo klesat ke kritické mezi. Nejnižší naměřené napětí na konektoru $V_2$ činilo těsně před rozepnutím ochran $6\text{ V}$. Tato úroveň dává průměrně $3\text{ V}$ na článek, což velmi dobře koresponduje s prahovou úrovní detekce podvybití použitého obvodu HY2120-CB, která je v katalogovém listu stanovena na $2,90\text{ V}$ s tolerancí $\pm80\text{ mV}$ \cite{hy2120}.
+    \item Po následném připojení vstupního zdroje se obvod HY2120 úspěšně resetoval a obnovil spojení s baterií.
+\end{itemize}
+
+\subsection{Test 5: Vlastní spotřeba modulu (Quiescent current)}
+Poslední test ověřoval energetickou náročnost BMS desky v neaktivním stavu. Zdroj byl odpojen a výstup naprázdno.
+\begin{itemize}
+    \item \textbf{Měření:} Na vodiči pro napětí $V_2$ byl naměřen klidový odběr proudu z baterie o velikosti pouhých $0,205\text{ mA}$. 
+    \item Zjištěná klidová spotřeba představuje výborný výsledek. V kontextu bateriových aplikací se jedná o velmi nízkou hodnotu, která zaručuje, že elektronika sama o sobě nezpůsobí hluboké vybití článků při delším skladování zařízení.
+\end{itemize}
+
+\section{Závěr}
+Testovaný demonstrátor 2S-Charger-EVM svým fungováním předčil prvotní očekávání. Během podrobných zkoušek všech provozních stavů nebylo naraženo na jedinou funkční či návrhovou závadu a veškeré implementované integrované obvody plnily své úkoly přesně v souladu se zadanými parametry. 
