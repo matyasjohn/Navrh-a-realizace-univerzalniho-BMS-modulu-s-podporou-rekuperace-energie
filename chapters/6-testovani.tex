@@ -1,2 +1,15 @@
 \chapter{Testování}
 \label{chap:testovani}
+
+\section{Softwarová konfigurace a inicializace nabíječky BQ25756}
+Přestože jsou primární napěťové a frekvenční parametry obvodu nastaveny hardwarově, pro správnou funkci a definování přesných proudových limitů je vyžadována softwarová inicializace nadřazeným mikrokontrolérem po komunikační sběrnici I2C \cite{bq25756}.
+
+Při inicializaci systému mikrokontrolér v první fázi ověřuje komunikaci s nabíjecím obvodem. Následně je provedena konfigurace registrů:
+\begin{itemize}
+    \item \textbf{Deaktivace časovače:} Zápisem hodnoty \texttt{0x0000} do registru \texttt{REG\_TIMER\_CTRL} je plně deaktivována funkce dohlížecího časovače (Watchdog), čímž se předchází samovolnému ukončování činnosti měniče během vývojové a testovací fáze.
+    \item \textbf{Nabíjecí proud:} Limit proudu dodávaného do bateriových článků je nastaven na bezpečnou oživovací hodnotu 500 mA (zápisem hexadecimální hodnoty \texttt{0x0028} do registru \texttt{REG\_CHARGE\_CURRENT}).
+    \item \textbf{Vstupní proud:} Limit celkového proudu odebíraného ze vstupního zdroje je softwarově omezen na úroveň 2 A (zápisem hodnoty \texttt{0x00A0} do registru \texttt{REG\_INPUT\_CURRENT}).
+    \item \textbf{Ochrana zdroje:} Limit podpěťové ochrany vstupního zdroje je stanoven na 11 V (zápisem \texttt{0x01B8} do registru \texttt{REG\_INPUT\_VOLTAGE}).
+\end{itemize}
+
+Po úspěšném zapsání všech požadovaných limitů do paměti obvodu je samotný nabíjecí proces a konverze výkonu hardwarově odblokována nastavením řídicího pinu CE (Charge Enable) na úroveň logické nuly (\texttt{LOW}).

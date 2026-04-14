@@ -1,2 +1,59 @@
 \chapter{Návrh schématu elektroniky}
 \label{chap:schema}
+
+\section{Koncepce a blokové schéma}
+Základním požadavkem na navrhované zařízení byla schopnost pracovat s vysokým napětím a zajistit dostatečné proudové úrovně pro napájení motoru včetně plné podpory rekuperace. Jak jsem již zdůvodnil v kapitole \ref{chap:specifikace}, pro dosažení potřebné výkonové hustoty a schopnosti dodávat extrémně vysoké vybíjecí proudy jsem zvolil baterie typu Li-Pol \cite{pohonne_jednotky}. Z praktických důvodů a pro lepší prostorovou variabilitu jsem cílovou sestavu dvanácti sériově zapojených článků poskládal ze čtyř běžně dostupných tříčlánkových modelářských akupacků.
+
+Architektura desky plošných spojů je logicky rozdělena do čtyř hlavních funkčních bloků, jak ukazuje blokové schéma na obrázku \ref{fig:12S_diagram}. Vstupní část tvoří nabíjecí obvod, za kterým následuje modul ochrany baterií sdružený s balancérem. K němu jsou pak přímo připojeny jednotlivé bateriové články. Výstupní silová cesta směrem k motoru je osazena ampérmetrem pro přesné sledování proudu a toku rekuperované energie. Chod celého systému řídí nadřazený mikrokontrolér, který je s nabíječkou, ochranným obvodem propojen pomocí datové sběrnice I2C a stará se o čtení hodnot i nastavování pracovních parametrů.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=1\textwidth]{images/12S Charger EVM diagram.png}
+	\end{center}
+	\caption[Blokové schéma modulu 12S Charger EVM]{Blokové schéma modulu 12S Charger EVM}
+	\label{fig:12S_diagram}
+\end{figure}
+
+\clearpage
+
+\section{Nabíjecí obvod}
+Pro řízení nabíjecího procesu byl zvolen integrovaný obvod BQ25756 od společnosti Texas Instruments \cite{bq25756}. Jedná se o synchronní nabíjecí kontrolér pracující v topologii plného H-můstku jako zvyšující-snižující (buck-boost) měnič. Obvod je navržen pro vysokovýkonové aplikace, vyžaduje použití externích spínacích tranzistorů a umožňuje nabíjení 1 až 16 sériově zapojených. Měření protékajících proudů je zajištěno prostřednictvím dvou nezávislých odporových bočníků, umístěných na vstupní a výstupní straně obvodu.
+
+Silová část nabíjecího měniče, jejíž detailní zapojení je uvedeno v příloze (viz \ref{priloha:schema_12S}), je realizována čtveřicí externích N-kanálových tranzistorů MOSFET typu SiR680LDP od výrobce Vishay Intertechnology. Tyto výkonové prvky jsou dimenzovány s dostatečnou bezpečnostní rezervou pro maximální proud $I_D = 130\text{ A}$ a napětí $V_{DS} = 80\text{ V}$. K minimalizaci vodivostních a spínacích ztrát přispívá velmi nízký odpor v sepnutém stavu $R_{DS(on)} = 3,55\text{ m}\Omega$ (při $V_{GS} = 4,5\text{ V}$) v kombinaci s nízkým nábojem hradla $Q_g = 40,5\text{ nC}$. 
+
+Jako hlavní akumulační prvek H-můstku byla aplikována tlumivka s indukčností 10 $\mu$H. Zvolená cívka disponuje jmenovitým proudem 16,5 A, saturačním proudem (Isat) 25 A a stejnosměrným odporem vinutí (DCR) pouhých 13 m$\Omega$.
+
+Vizuální indikace provozních stavů měniče je zajištěna prostřednictvím tří světelných diod (LED) \cite{bq25756}. Dioda označená jako PG (Power Good) indikuje přítomnost platného vstupního napájecího napětí. Zbývající diody, STAT1 a STAT2, signalizují průběh nabíjecího cyklu. Podle technické specifikace svítí během aktivního nabíjení pouze dioda STAT1. Po úspěšném dokončení nabíjecího procesu dioda STAT1 zhasne a je aktivována dioda STAT2. Při detekci chybového stavu (např. překročení povolené teploty či aktivaci ochran) svítí obě diody současně.
+
+\subsection{Nastavení pracovních parametrů}
+Základní provozní hodnoty nabíjecího obvodu jsou determinovány hardwarově pomocí pasivních prvků na desce plošných spojů:
+\begin{itemize}
+    \item \textbf{Spínací frekvence:} Pracovní kmitočet měniče je pevně nastaven na hodnotu 250 kHz připojením přesného rezistoru 133 k$\Omega$ s tolerancí 0,1 \% \cite{bq25756}.
+    \item \textbf{Výstupní napětí:} Úroveň výstupního napětí pro plně nabitou baterii je definována zpětnovazebním odporovým děličem na hodnotu 50,3 V. Při uvažované konfiguraci dvanácti článků v sérii (12S) to představuje napětí 4,19 V na článek, což je bezpečná hodnota ležící těsně pod hranicí absolutního maxima.
+    \item \textbf{Teplotní ochrana:} K zajištění bezpečné funkce vyžaduje obvod BQ25756 připojení NTC termistoru s odporem 10 k$\Omega$ (doporučen je standardizovaný typ 103AT-2) \cite{bq25756}. Pro účely laboratorního oživování a testování modulu bez reálně připojeného bateriového akupacku byl do obvodu implementován pomocný rezistor 10 k$\Omega$ s propojkou (jumperem), který je zapojen paralelně ke konektoru teplotního čidla a umožňuje tak dočasné přemostění této ochrany (viz \ref{priloha:schema_12S}).
+\end{itemize}
+
+\newpage
+
+\section{Ochrana a balancování článků}
+Jako hlavní prvek pro monitorování stavu baterie, balancování a vybavování bezpečnostních ochran byl zvolen integrovaný obvod BQ76952 \cite{bq76952}. Jedná se o vysoce přesný systém správy baterií určený pro obsluhu 3 až 16 sériově zapojených článků \cite{bq76952}.
+
+\subsection{Silová část a ochrany}
+Obvod BQ76952 disponuje integrovanou nábojovou pumpou (Charge pump), která umožňuje buzení N-kanálových tranzistorů MOSFET umístěných v kladné (high-side) větvi napájení \cite{bq76952}. Pro funkci ochranných spínačů byly vybrány výkonové tranzistory BSC160N15NS5 od společnosti Infineon Technologies. Tyto polovodičové prvky poskytují vynikající parametry pro danou aplikaci, konkrétně maximální proud $I_D = 56\text{ A}$ a bezpečné závěrné napětí $V_{DS} = 150\text{ V}$. K minimalizaci tepelných ztrát při průchodu vysokých proudů přispívá nízký odpor v sepnutém stavu $R_{DS(on)} = 16\text{ m}\Omega$ (při $V_{GS} = 10\text{ V}$). Spínací dynamiku zlepšuje velmi nízký náboj zpětného zotavení $Q_{rr} = 26\text{ nC}$. Zapojení tranzistorů je detailně znázorněno v přiloženém schématu (viz \ref{priloha:schema_12S}).
+
+\subsection{Integrovaný LDO regulátor}
+Značnou výhodou zvoleného obvodu BQ76952 je přítomnost dvou programovatelných lineárních regulátorů napětí (LDO), které lze využít k napájení periferních obvodů přímo z napětí bateriového packu \cite{bq76952}. V tomto návrhu je využit kanál s označením REG1, jenž je konfigurován na výstupní úroveň 5 V a slouží k přímému napájení nadřazeného mikrokontroléru. Tím je eliminována nutnost použití dalšího nezávislého snižujícího měniče.
+
+\subsection{Měření teploty}
+K zajištění pokročilého teplotního managementu, jsou na desce vyvedeny dva konektory pro připojení externích teplotních senzorů. Tyto konektory jsou napojeny na příslušné termistorové vstupy obvodu, což umožňuje nepřetržité sledování teploty článků a okamžité odpojení silové cesty při detekci přehřátí.
+
+\subsection{Balancování článků}
+Pro vyrovnávání napěťových rozdílů mezi jednotlivými sériově zapojenými články využívá systém metodu pasivního balancování \cite{bq76952}. K maření přebytečné energie u více nabitých článků jsou na desce osazeny povrchově montované rezistory (ve standardním SMD pouzdře 1206) o hodnotě 20 $\Omega$. Odvádění přebytečného náboje ve formě tepla je řízeno autonomně samotným integrovaným obvodem.
+
+\newpage
+
+\section{Řídicí mikrokontrolér}
+Funkci hlavního řídicího prvku celého bateriového modulu plní osmibitový mikrokontrolér ATmega328P-A. Volba tohoto konkrétního procesoru vychází z jeho implementace na rozšířené vývojové platformě Arduino Nano. Tato architektura zaručuje vynikající softwarovou podporu, snadnou implementaci knihoven pro sběrnici I2C a celkové zjednodušení vývoje i odlaďování řídicího programu. Procesor plní funkci komunikačního uzlu (Master), vyčítá měřená data a upravuje parametry v registrech nabíječky i ochranného obvodu.
+
+\section{Měření výstupního proudu}
+Pro precizní měření proudu odebíraného připojeným BLDC motorem, včetně měření rekuperovaného proudu tekoucího zpět do zařízení, je těsně před výstupním konektorem zařazen integrovaný senzor ACS712ELCTR-20A-T \cite{acs712}. Jak bylo detailně rozebráno v teoretické části práce, tento snímač funguje na principu Hallova jevu. Senzory tohoto typu nezpůsobují dodatečné výkonové ztráty a úbytky napětí, které by vznikaly při použití standardního odporového bočníku \cite{ridici_cleny}.

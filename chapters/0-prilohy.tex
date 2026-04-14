@@ -1,20 +1,27 @@
 \chapter*{\textbf{Přílohy}}
-\addcontentsline{toc}{chapter}{Seznam příloh}
+\addcontentsline{toc}{chapter}{Přílohy}
 \label{chap:prilohy}
 
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
 
-
+\section{Ukázka kódu}
+\label{priloha:kod}
 \begin{lstlisting}
-
 %code example
-
 \end{lstlisting}
 
-\clearpage
+\section{Schéma 2S Charger EVM}
+\label{priloha:schema_2S}
 \begin{landscape}
 \includepdf[pages=-, angle=90]{prilohy/2S-Charger-EVM.pdf}
+\end{landscape}
+
+\section{Schéma 12S Charger EVM}
+\label{priloha:schema_12S}
+\begin{landscape}
 \includepdf[pages=1-2, angle=90]{prilohy/12S-Charger-EVM.pdf}
 \includepdf[pages=3-4, angle=90]{prilohy/12S-Charger-EVM.pdf}
 \includepdf[pages=5, angle=90]{prilohy/12S-Charger-EVM.pdf}
 \end{landscape}
-\clearpage
