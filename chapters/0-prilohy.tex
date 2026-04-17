@@ -1,27 +1,47 @@
-\chapter*{\textbf{Přílohy}}
-\addcontentsline{toc}{chapter}{Přílohy}
+\chapter*{Seznam příloh}
+\addcontentsline{toc}{chapter}{Seznam příloh}
+\markboth{SEZNAM PŘÍLOH}{SEZNAM PŘÍLOH}
 \label{chap:prilohy}
 
-\appendix
-\renewcommand{\thesection}{\Alph{section}}
-\setcounter{section}{0}
+\begin{description}
+    \item[Příloha A:] Ukázka kódu \dotfill \pageref{priloha:kod}
+    \item[Příloha B:] 2S Charger EVM Schéma \dotfill \pageref{priloha:schema_2S}
+    \item[Příloha C:] 2S Charger EVM DPS \dotfill \pageref{priloha:DPS_2S}
+    \item[Příloha D:] 12S Charger EVM Schéma \dotfill \pageref{priloha:schema_12S}
+    \item[Příloha E:] 12S Charger EVM DPS \dotfill \pageref{priloha:DPS_12S}
+\end{description}
 
-\section{Ukázka kódu}
+\clearpage
+
+% Příloha A
 \label{priloha:kod}
 \begin{lstlisting}
 %code example
 \end{lstlisting}
+\clearpage
 
-\section{Schéma 2S Charger EVM}
+% Příloha B
 \label{priloha:schema_2S}
 \begin{landscape}
 \includepdf[pages=-, angle=90]{prilohy/2S-Charger-EVM.pdf}
 \end{landscape}
 
-\section{Schéma 12S Charger EVM}
+% Příloha C
+\label{priloha:DPS_2S}
+\begin{landscape}
+\includepdf[pages=-, angle=90]{prilohy/2S-Charger-EVM__Assembly.pdf}
+\end{landscape}
+
+% Příloha D
 \label{priloha:schema_12S}
 \begin{landscape}
 \includepdf[pages=1-2, angle=90]{prilohy/12S-Charger-EVM.pdf}
 \includepdf[pages=3-4, angle=90]{prilohy/12S-Charger-EVM.pdf}
 \includepdf[pages=5, angle=90]{prilohy/12S-Charger-EVM.pdf}
+\end{landscape}
+
+% Příloha E
+\label{priloha:DPS_12S}
+\begin{landscape}
+\includepdf[pages=-, angle=90]{prilohy/12S-Charger-EVM__Assembly.pdf}
 \end{landscape}
