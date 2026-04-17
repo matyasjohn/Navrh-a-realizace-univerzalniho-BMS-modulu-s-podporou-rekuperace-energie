@@ -15,8 +15,117 @@
 
 % Příloha A
 \label{priloha:kod}
-\begin{lstlisting}
-%code example
+
+\textbf{Ukázka kódu: OTP Burner}
+\begin{lstlisting}[basicstyle=\linespread{1}\ttfamily\footnotesize\selectfont]
+// Napajeni REG1 na 5V a maska pro 12S
+uint8_t reg0_data[] = {0x01}; 
+write_data_memory(0x9237, reg0_data, 1);
+uint8_t reg12_data[] = {0x0F}; 
+write_data_memory(0x9236, reg12_data, 1);
+uint8_t vcell_data[] = {0xFF, 0xF0}; 
+write_data_memory(0x9304, vcell_data, 2);
+
+// CUV: 2.68 V, Delay 1 s (303 * 3.3 ms)
+uint8_t cuv_th[] = {0x35};
+write_data_memory(0x9275, cuv_th, 1);
+uint8_t cuv_del[] = {0x2F, 0x01}; // U2 registr (Little Endian)
+write_data_memory(0x9276, cuv_del, 2);
+
+// COV: 4.25 V, Delay 1 s
+uint8_t cov_th[] = {0x54};
+write_data_memory(0x9278, cov_th, 1);
+uint8_t cov_del[] = {0x2F, 0x01}; 
+write_data_memory(0x9279, cov_del, 2);
+
+// SCD: 40 A, Delay 450 us
+uint8_t scd_th[] = {0x02}; // Uroven 2 = 40 mV = 40 A
+write_data_memory(0x9286, scd_th, 1);
+uint8_t scd_del[] = {0x1F}; 
+write_data_memory(0x9287, scd_del, 1);
+
+// OCD1: 14 A, Delay 99 ms
+uint8_t ocd1_th[] = {0x07}; // 7 * 2 mV = 14 A
+write_data_memory(0x9282, ocd1_th, 1);
+uint8_t ocd1_del[] = {0x1E}; 
+write_data_memory(0x9283, ocd1_del, 1);
+
+// OCC: 6 A, Delay 99 ms
+uint8_t occ_th[] = {0x03}; // 3 * 2 mV = 6 A
+write_data_memory(0x9280, occ_th, 1);
+uint8_t occ_del[] = {0x1E}; 
+write_data_memory(0x9281, occ_del, 1);
+
+// Povoleni ochran: SCD, OCD1, OCC, COV, CUV (Hodnota 0xBC)
+uint8_t prot_a[] = {0xBC};
+write_data_memory(0x9261, prot_a, 1);
+\end{lstlisting}
+
+\newpage
+
+\textbf{Ukázka kódu: konfigurace při spuštění}
+\begin{lstlisting}[basicstyle=\linespread{1}\ttfamily\footnotesize\selectfont]
+void bms_setup(){
+    Wire.begin();
+    Serial.println("--- START SYSTEMU ---");
+    
+    // 1. HARDWAROVE BLOKOVANI NABIJECKY
+    pinMode(PIN_CE, OUTPUT);
+    digitalWrite(PIN_CE, HIGH);
+    Serial.println("[NAB] Pin CE HIGH (Hardwarove blokovano).");
+    
+    // 3. AKTIVACE SILOVEHO VYSTUPU BATERIE
+    uint8_t fet_status = read_fet_status_bq76952();
+    
+    if ((fet_status & 0x04) == 0x00) {
+    Serial.println("[BMS] DSG FET je vypnuty. Zapinam FET_EN");
+    bool fet_enabled = readManufacturingStatus() & (1 << 4);
+    if (!fet_enabled)
+        send_subcommand_bq76952(0x0022); // toggle FET
+    delay(200); 
+    } else {
+    Serial.println("[BMS] FET tranzistory jsou jiz zapnute.");
+    }
+    
+    // Zakaz rezimu spanku
+    send_subcommand_bq76952(0x009A); // SLEEP_DISABLE()
+    Serial.println("[BMS] Rezim spanku zakazan, CHG FET zustane trvale otevreny.");
+   
+    // 5. KONFIGURACE NABIJECKY A ZAPIS LIMITU
+    // Vypnuti hlidaciho Watchdogu
+    write_register_16_bq25756(REG_TIMER_CTRL, 0x0000);
+    // 1A (0x50 -> bitovy posun o dva bity) (bit step 50mA)
+    write_register_16_bq25756(REG_CHARGE_CURRENT, 0x0050);
+    // 2 A limit zdroje (0xA0 -> posun 40)
+    write_register_16_bq25756(REG_INPUT_CURRENT, 0x00A0);
+    // 11 V podpeti (0x1B8 -> posun 110)
+    write_register_16_bq25756(REG_INPUT_VOLTAGE, 0x01B8);   
+    Serial.println("[NAB] Limity a ochrany zapsany.");
+    
+    // 6. HARDWAROVE SPUSTENI NABIJENI
+    digitalWrite(PIN_CE, LOW); 
+    Serial.println("[NAB] Pin CE LOW -> Nabijeni POVOLENO!");
+    Serial.println("--- KONFIGURACE DOKONCENA, SPUSTENO MERENI ---");
+}
+\end{lstlisting}
+
+\newpage
+
+\textbf{Ukázka kódu: vypisování hodnot}
+\begin{lstlisting}[basicstyle=\linespread{1}\ttfamily\footnotesize\selectfont]
+void loop() {
+  // TELEMETRIE Z BMS PRO ARDUINO IDE SERIAL PLOTTER
+  int16_t stack_voltage = bms_voltage();
+  int16_t current_mA = bms_current();
+
+  Serial.print("Napeti_V:");
+  Serial.print(stack_voltage / 100.0); 
+  Serial.print(",");
+  Serial.print("Proud_100mA:");
+  Serial.println(-current_mA / 100.0);
+
+  delay(50);
+}
 \end{lstlisting}
 
 \newpage

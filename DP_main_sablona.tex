@@ -27,6 +27,19 @@
 \usepackage{pdflscape}
 \usepackage{array}
 \usepackage{booktabs}
+\usepackage{xcolor} % Balíček pro barvy
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize, % Zmenší písmo (\small je o něco větší)
+    keywordstyle=\color{blue}\bfseries, % Modrá klíčová slova
+    stringstyle=\color{red}, % Červené textové řetězce
+    commentstyle=\color{green!60!black}, % Zelené komentáře
+    numbers=left, % Čísla řádků vlevo
+    numberstyle=\tiny\color{gray}, % Šedá a malá čísla řádků
+    breaklines=true, % Automatické zalamování
+    language=C % Zde doplň svůj jazyk (např. C, C++, Python)
+}
+
 \DeclareFieldFormat{labelnumberwidth}{\mkbibbrackets{#1}}
 \addbibresource{chapters/bibtex_references.bib}
 
