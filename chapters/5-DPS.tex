@@ -1,2 +1,40 @@
 \chapter{Návrh DPS}
 \label{chap:DPS}
+
+Při návrhu desky plošných spojů (DPS) byl kladen maximální důraz na optimalizaci proudových drah s ohledem na minimalizaci parazitních vlivů, bezpečný odvod ztrátového tepla a zajištění elektromagnetické kompatibility. Pro splnění těchto požadavků byla zvolena čtyřvrstvá koncepce s jednostrannou montáží součástek. Kompletní technický výkres osazení desky je pro úplnost přiložen v příloze práce (viz \hyperref[priloha:DPS_12S]{12S Charger EVM DPS}).
+
+\section{Rozložení součástek a koncepce vrstev}
+Za účelem minimalizace rušení citlivých analogových a řídicích obvodů výkonovou částí byly komponenty na desce logicky rozčleněny do tří separátních oblastí v závislosti na toku energie. Toto funkční rozdělení odděluje nabíjecí měnič, ochranné a balancovací obvody a samotnou logiku řízení, jak je schematicky znázorněno na obrázku \ref{fig:12S_PCB_diagram}.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=0.6\textwidth]{images/12S-Charger-EVM PCB diagram.png}
+	\end{center}
+	\caption[Schéma rozložení funkčních oblastí na DPS]{Schéma rozložení funkčních oblastí na DPS s ohledem na toky energie}
+	\label{fig:12S_PCB_diagram}
+\end{figure}
+
+Návrh vodivých cest ve čtyřvrstvém uspořádání byl realizován s ohledem na vysoké protékající proudy a distribuci tepla:
+\begin{itemize}
+    \item \textbf{Přední (TOP) vrstva:} Obsahuje převážnou většinu silových drah. Pro minimalizaci úbytků napětí a přechodových odporů jsou tyto cesty realizovány masivními vylitými oblastmi mědi (polygony) namísto standardních tenkých spojů.
+    \item \textbf{První vnitřní vrstva (IN1):} Slouží primárně jako referenční zemnící rovina. Z důvodu zamezení průniku rušivých proudů ze silové části do citlivých měřicích obvodů byla tato vrstva rozdělena na dvě izolované oblasti – referenční zem s označením \texttt{VSS} vyhrazenou výhradně pro ochranný a balancovací obvod BQ76952 a centrální zem \texttt{GND} pro zbytek desky.
+    \item \textbf{Druhá vnitřní vrstva (IN2):} Pod řídicí a komunikační částí je v této vrstvě plošně rozlito napájecí napětí 5 V, což zajišťuje tvrdé a nízkoimpedanční napájení pro mikrokontrolér.
+    \item \textbf{Zadní (BOTTOM) vrstva:} Slouží k vedení zbývajících signálových drah. Kromě toho jsou na této vrstvě umístěny měděné chladicí plochy, které slouží k efektivnímu odvodu tepla z lineárního stabilizátoru (LDO) zajišťujícího napětí 5 V.
+\end{itemize}
+
+Výsledná podoba navržené desky plošných spojů s vyznačenými polygony je vizualizována na obrázku \ref{fig:12S_PCB}.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=0.9\textwidth]{images/12S-Charger-EVM PCB.png}
+	\end{center}
+	\caption[12S Charger EVM DPS]{12S Charger EVM DPS}
+	\label{fig:12S_PCB}
+\end{figure}
+
+\clearpage
+
+\section{Volba zbývajících komponentů}
+Pro připojení bateriových článků, vstupního napájecího zdroje i samotného výstupu k BLDC motoru byly zvoleny spolehlivé modelářské konektory typu XT60. Tyto konektory jsou dimenzovány na trvalý proud až 60 A, což poskytuje vysokou bezpečnostní i výkonovou rezervu pro zamýšlenou aplikaci, jejíž jmenovitý proud činí 10 A.
+
+Extrémní nároky byly kladeny rovněž na filtrační kondenzátory výkonového měniče obvodu BQ25756. Z tohoto důvodu byly osazeny vysoce kvalitní polymer-hliníkové kondenzátory jieerrui MA80V100M10X12. Tyto kondenzátory vykazují velmi nízký ekvivalentní sériový odpor (ESR) o hodnotě pouhých 35 m$\Omega$ a disponují vysokou povolenou proudovou zátěží (Ripple Current) až 2,9 A při spínací frekvenci 100 kHz. Garantovaná životnost těchto prvků je 2000 hodin při extrémní provozní teplotě 105 $^\circ$C.
