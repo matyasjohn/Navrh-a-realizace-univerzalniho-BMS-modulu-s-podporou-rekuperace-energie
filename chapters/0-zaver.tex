@@ -3,3 +3,14 @@
 \label{chap:zaver}
 
 
+Tato bakalářská práce se zabývala návrhem a realizací pokročilého systému správy baterií (BMS) s plnou podporou rekuperace energie spojující funkce ochrany, balancování a řízeného nabíjení.
+
+V první fázi práce byla provedena nezbytná teoretická rešerše problematiky a průzkum vlastností lithiových akumulátorů. Získané poznatky jsem si následně prakticky ověřil při návrhu a výrobě zkušebního demonstrátoru 2S Charger EVM. Jeho úspěšné otestování potvrdilo správnost zvolené koncepce a dalo spolehlivý základ pro další vývoj.
+
+Jádrem práce se následně stal detailní návrh finálního modulu 12S Charger EVM realizovaného na čtyřvrstvé desce plošných spojů. Tento vysoce integrovaný systém spojuje synchronní zvyšující-snižující (buck-boost) nabíjecí kontrolér TI BQ25756 pracující v topologii plného H-můstku, precizní ochranný a balancovací obvod TI BQ76952 a řídicí mikrokontrolér ATmega328P-A pro komunikaci a konfiguraci po sběrnici I2C . Modul byl navržen pro napájení z 12S Li-Pol akumulátoru, který díky své extrémní proudové zatížitelnosti dokáže bezpečně pokrýt vysoké výkonové špičky BLDC motoru.
+
+Během testování navrženého hardwaru se podařilo úspěšně oživit logiku i silovou část desky plošných spojů. Nabíjecí obvod spolehlivě dodával obslužným softwarem nastavené parametry bez ohledu na velikost vstupního napětí, čímž potvrdil bezchybnou funkci buck-boost topologie. Pro praktické ověření rekuperace byl zkonstruován testovací demonstrátor s BLDC motorem CubeMars AK10-9 simulující činnost posilovací kladky, jehož řízení obstarával externí mikrokontrolér ESP32-S3 kvůli vysokým požadavkům na rychlost komunikační sběrnice UART. 
+
+Přestože z důvodu ztrát činila reálná energetická návratnost 20 \%, byl beze zbytku naplněn hlavní cíl práce. Generovaný proud byl spolehlivě pohlcen bateriovým systémem a napětí na lince zůstalo v bezpečných mezích. Uložená brzdná energie se navíc nemařila v podobě tepla na externích brzdných rezistorech, což umožnilo prodloužit provozní dobu zařízení na jedno nabití až o čtvrtinu.
+
+Lze konstatovat, že všechny vytyčené cíle bakalářské práce byly úspěšně splněny. Navržený systém správy baterií představuje plně funkční a univerzální platformu, která otevírá široké možnosti pro další nasazení v robotice a mechatronice. Prostor pro budoucí vylepšení spatřuji především v softwarové optimalizaci a v provedení kompletních zátěžových testů ochranného obvodu pro případné produkční nasazení.

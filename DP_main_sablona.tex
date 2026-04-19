@@ -52,20 +52,20 @@
 
 
 \abstract{ % abstrakt cesky
-	...Abstrakt...
-	}{ % abstrakt anglicky
-	...anglicky...
-	}{ % klicova slova česky
-	...klicova slova...
-	}{ % klicova slova anglicky
-	...anglicky...
-	} % vyrobi i citaci
+Tato bakalářská práce se zabývá návrhem a realizací pokročilého systému správy baterií (BMS) pro dvanáctičlánkové (12S) lithiové akumulátory s plnou podporou rekuperace kinetické energie. Cílem práce bylo vytvořit univerzální modul kombinující ochranné, balancovací a~nabíjecí funkce, který dokáže bezpečně absorbovat zpětné proudy z BLDC motorů. Práce popisuje teoretická východiska, stavbu ověřovacího 2S demonstrátoru a~detailní návrh finální čtyřvrstvé desky plošných spojů. Hardware je postaven na obvodech TI BQ76952, TI BQ25756 a řídicím mikrokontroléru ATmega328P-A. Funkčnost navrženého zařízení byla úspěšně ověřena na testovacím demonstrátoru simulujícím posilovací kladku s motorem CubeMars. Výsledky měření prokázaly bezproblémové pohlcování brzdné energie a její ukládání zpět do baterie s reálnou energetickou návratností přibližně 20\,\%, čímž byl splněn hlavní cíl práce.
+}{ % abstrakt anglicky
+This bachelor's thesis deals with the design and implementation of an advanced Battery Management System (BMS) for 12-series (12S) lithium batteries with full support for kinetic energy regeneration. The aim of the work was to create a universal module combining protection, balancing, and charging functions that can safely absorb reverse currents from BLDC motors. The thesis describes the theoretical background, the construction of a 2S verification demonstrator, and the detailed hardware design of the final four-layer printed circuit board. The hardware is based on modern TI BQ76952 and TI BQ25756 integrated circuits, controlled by an ATmega328P-A microcontroller. The functionality of the designed device was successfully verified on a test rig simulating a gym pulley with a CubeMars motor. The measurement results proved the seamless absorption of braking energy and its storage back into the battery with an overall energy return of approximately 20\,\%, thus fulfilling the main objective of the thesis.
+}{ % klicova slova česky
+systém správy baterií, BMS, rekuperace energie, BLDC motor, BQ76952, BQ25756, buck-boost měnič, Li-Pol akumulátor, návrh DPS
+}{ % klicova slova anglicky
+Battery Management System, BMS, energy regeneration, BLDC motor, BQ76952, BQ25756, buck-boost converter, Li-Po battery, PCB design
+} % vyrobi i citaci
 
 \acknowledgements
-{Prohlašuji, že tato práce je mým původním dílem, vypracoval jsem ji samostatně pod vedením vedoucího práce a s použitím odborné literatury a dalších informačních zdrojů, které jsou všechny citovány v práci a uvedeny v seznamu literatury. Dále prohlašuji, že jsem při zpracování práce využil nástroj umělé inteligence NotebookLM, Gemini a ChatGPT za účelem pomoci s rešerší, návrhem elektroniky a psaním textu, přičemž veškeré výstupy jsem kriticky zhodnotil a nesu za ně plnou autorskou odpovědnost. Jako autor uvedené práce dále prohlašuji, že v souvislosti s vytvořením této práce jsem neporušil autorská práva třetích osob, zejména jsem nezasáhl nedovoleným způsobem do cizích autorských práv osobnostních, a jsem si plně vědom následků porušení ustanovení § 11 a následujících autorského zákona č. 121/2000 Sb., včetně možných trestněprávních důsledků.}
+{Prohlašuji, že tato práce je mým původním dílem, vypracoval jsem ji samostatně pod vedením vedoucího práce a s použitím odborné literatury a dalších informačních zdrojů, které jsou všechny citovány v práci a uvedeny v seznamu literatury. Dále prohlašuji, že jsem při zpracování práce využil nástroj umělé inteligence NotebookLM, Gemini a ChatGPT za účelem pomoci s rešerší, návrhem elektroniky a psaním textu, přičemž veškeré výstupy jsem kriticky zhodnotil a nesu za ně plnou autorskou odpovědnost. Jako autor uvedené práce dále prohlašuji, že v souvislosti s vytvořením této práce jsem neporušil autorská práva třetích osob, zejména jsem nezasáhl nedovoleným způsobem do cizích autorských práv osobnostních, a jsem si plně vědom následků porušení ustanovení § 11 a~následujících autorského zákona č. 121/2000 Sb., včetně možných trestněprávních důsledků.}
 {Rád bych na tomto místě poděkoval svému vedoucímu práce, panu Ing. Michaelu Šulcovi, za odborné vedení, pravidelné konzultace, věcné návrhy a cenné připomínky, jakož i za průběžné hodnocení jednotlivých etap tvorby a psaní této bakalářské práce.
 Dále chci velmi poděkovat panu Ing. Daliboru Červinkovi, Ph.D., za odborné konzultace v oblasti návrhu elektroniky, a svému kamarádovi Bc. Michalu Havlíčkovi za korekturu textu. 
-V neposlední řadě patří mé poděkování všem výše neuvedeným lidem, kteří mi s bakalářskou prací jakkoli pomohli nebo mě během mého studia podporovali.} % vlozi prohlaseni a podekovani
+V neposlední řadě patří mé poděkování všem výše neuvedeným lidem, kteří mi s~bakalářskou prací jakkoli pomohli nebo mě během mého studia podporovali.} % vlozi prohlaseni a podekovani
 
 
 \vutpagestyle % prepise styl stranky, vlozi obsah
