@@ -7,14 +7,14 @@ Proces spuštění byl rozdělen do dvou fází: jednorázové naprogramování 
 Pro správnou a spolehlivou funkci ochranného obvodu BQ76952 bez nutnosti jeho neustálé vnější rekonfigurace při každém startu je nezbytné zapsat klíčové parametry do jeho jednorázově programovatelné paměti (OTP). K tomuto účelu byl vytvořen pomocný program (viz \hyperref[priloha:kod]{Ukázka kódu}). 
 
 Mikrokontrolér nejprve po I2C sběrnici přepne obvod do konfiguračního režimu (odesláním příkazu \texttt{0x0090}). Následně jsou do mezipaměti RAM zapsány hardwarově definované provozní meze a nastavení \cite{bq76952}:
-\begin{itemize}
-    \item \textbf{Základní konfigurace:} Aktivace LDO regulátoru REG1 na 5 V (pro napájení samotného mikrokontroléru) a nastavení vnitřní masky čipu pro konfiguraci 12S (12 článků v sérii).
-    \item \textbf{Ochrana proti podvybití (CUV):} Limit stanoven na 2,68 V na článek se zpožděním vybavení 1 s.
-    \item \textbf{Ochrana proti přebití (COV):} Limit stanoven na 4,25 V na článek se zpožděním vybavení 1 s.
-    \item \textbf{Zkratová ochrana při vybíjení (SCD):} Limit 40 A s velmi rychlým vybavením za 450 $\mu$s.
-    \item \textbf{Nadproudová ochrana při vybíjení (OCD1):} Limit 14 A se zpožděním 99 ms.
-    \item \textbf{Nadproudová ochrana při nabíjení (OCC):} Limit 6 A se zpožděním 99 ms.
-\end{itemize}
+\begin{description}
+    \item[Základní konfigurace] Aktivace LDO regulátoru REG1 na 5 V (pro napájení samotného mikrokontroléru) a nastavení vnitřní masky čipu pro konfiguraci 12S (12 článků v~sérii).
+    \item[Ochrana proti podvybití (CUV)] Limit stanoven na 2,68 V na článek se zpožděním vybavení 1 s.
+    \item[Ochrana proti přebití (COV] Limit stanoven na 4,25 V na článek se zpožděním vybavení 1 s.
+    \item[Zkratová ochrana při vybíjení (SCD)] Limit 40 A s velmi rychlým vybavením za 450~$\mu$s.
+    \item[Nadproudová ochrana při vybíjení (OCD1)] Limit 14 A se zpožděním 99 ms.
+    \item[Nadproudová ochrana při nabíjení (OCC)] Limit 6 A se zpožděním 99 ms.
+\end{description}
 Po ověření a zápisu registrů pro aktivaci zmíněných ochran odesílá mikrokontrolér specifický povel \texttt{0x00A1}. Tím dojde k trvalému vypálení nastavených dat do OTP paměti, načež čip konfigurační režim opustí a stává se plně autonomním.
 
 \section{Hlavní program}
@@ -22,22 +22,38 @@ Po ověření a zápisu registrů pro aktivaci zmíněných ochran odesílá mik
 \subsection{Spuštění řídicí logiky a aktivace výstupů}
 Po úspěšném naprogramování paměti OTP je do mikrokontroléru ATmega328P-A nahrán hlavní provozní firmware. Startovací sekvence tohoto programu začíná z bezpečnostních důvodů hardwarovým zablokováním nabíjecího obvodu. Následně se mikrokontrolér pokouší o navázání komunikace s ochranným obvodem BQ76952.
 
-Kritickým krokem při inicializaci je správná aktivace výkonových tranzistorů MOSFET. Specifikem ochranného obvodu BQ76952 je skutečnost, že pro opuštění testovacího režimu a povolení funkce tranzistorů nedisponuje explicitním příkazem typu „zapni“. K dispozici je pouze povel \texttt{0x0022} (FET\_ENABLE), který funguje výhradně jako stavový přepínač (toggle) \cite{bq76952_trm}. Jeho odesláním se aktuální stav invertuje. Pokud by procesor odeslal tento povel naslepo v situaci, kdy jsou tranzistory již aktivní, došlo by k jejich nežádoucímu vypnutí. Z toho důvodu musí mikrokontrolér nejprve vyčíst stavový registr \texttt{FET\_STATUS} (\texttt{0x7F}) a teprve po spolehlivém zjištění, že je tranzistor skutečně zavřený, odešle procesor povel \texttt{0x0022} k jeho bezpečné aktivaci.
+Kritickým krokem při inicializaci je správná aktivace výkonových tranzistorů MOSFET. Specifikem ochranného obvodu BQ76952 je skutečnost, že pro opuštění testovacího režimu a povolení funkce tranzistorů nedisponuje explicitním příkazem typu „zapni“. K~dispozici je pouze povel \texttt{0x0022} (FET\_ENABLE), který funguje jako stavový přepínač (toggle) \cite{bq76952_trm}. Jeho odesláním se aktuální stav invertuje. Pokud by procesor odeslal tento povel naslepo v situaci, kdy jsou tranzistory již aktivní, došlo by k jejich nežádoucímu vypnutí. Z toho důvodu musí mikrokontrolér nejprve vyčíst stavový registr \texttt{FET\_STATUS} (\texttt{0x7F}) a teprve po spolehlivém zjištění, že je tranzistor skutečně zavřený, odešle procesor povel \texttt{0x0022} k jeho bezpečné aktivaci.
 
 \subsection{Softwarová konfigurace a inicializace nabíječky BQ25756}
 Přestože jsou primární napěťové a frekvenční parametry obvodu nastaveny hardwarově, pro správnou funkci a definování přesných proudových limitů je vyžadována softwarová inicializace nadřazeným mikrokontrolérem po komunikační sběrnici I2C \cite{bq25756}.
 
 Při inicializaci systému mikrokontrolér v první fázi ověřuje komunikaci s nabíjecím obvodem. Následně je provedena konfigurace registrů:
-\begin{itemize}
-    \item \textbf{Deaktivace časovače:} Zápisem hodnoty \texttt{0x0000} do registru \texttt{REG\_TIMER\_CTRL} je plně deaktivována funkce dohlížecího časovače (Watchdog), čímž se předchází samovolnému ukončování činnosti měniče během vývojové a testovací fáze.
-    \item \textbf{Nabíjecí proud:} Limit proudu dodávaného do bateriových článků je nastaven na bezpečnou oživovací hodnotu 500 mA (zápisem hexadecimální hodnoty \texttt{0x0028} do registru \texttt{REG\_CHARGE\_CURRENT}).
-    \item \textbf{Vstupní proud:} Limit celkového proudu odebíraného ze vstupního zdroje je softwarově omezen na úroveň 2 A (zápisem hodnoty \texttt{0x00A0} do registru \texttt{REG\_INPUT\_CURRENT}).
-    \item \textbf{Ochrana zdroje:} Limit podpěťové ochrany vstupního zdroje je stanoven na 11 V (zápisem \texttt{0x01B8} do registru \texttt{REG\_INPUT\_VOLTAGE}).
-\end{itemize}
+\begin{description}
+    \item[Deaktivace časovače] Zápisem hodnoty \texttt{0x0000} do registru \texttt{REG\_TIMER\_CTRL} je plně deaktivována funkce dohlížecího časovače (Watchdog), čímž se předchází samovolnému ukončování činnosti měniče během vývojové a testovací fáze.
+    \item[Nabíjecí proud] Limit proudu dodávaného do bateriových článků je nastaven na bezpečnou oživovací hodnotu 1 A (zápisem hexadecimální hodnoty \texttt{0x0050} do registru \texttt{REG\_CHARGE\_CURRENT}).
+    \item[Vstupní proud] Limit celkového proudu odebíraného ze vstupního zdroje je softwarově omezen na úroveň 2 A (zápisem hodnoty \texttt{0x00A0} do registru \texttt{REG\_INPUT\_CURRENT}).
+    \item[Ochrana zdroje] Limit podpěťové ochrany vstupního zdroje je stanoven na 11 V (zápisem \texttt{0x01B8} do registru \texttt{REG\_INPUT\_VOLTAGE}).
+\end{description}
 
 Po úspěšném zapsání všech požadovaných limitů do paměti obvodu je samotný nabíjecí proces hardwarově odblokována.
 
 \subsection{Telemetrie a vizualizace dat}
 Posledním funkčním blokem hlavního programu je nekonečná smyčka zajišťující telemetrii a měření. Mikrokontrolér periodicky (přibližně 20x za vteřinu) vyčítá z ochranného obvodu BQ76952 celkové napětí bateriového packu pomocí registru \texttt{0x34} a okamžitý protékající proud z registru \texttt{0x3A} \cite{bq76952, bq76952_trm}. 
 
-Tyto hodnoty jsou v procesoru matematicky přepočteny na reálné fyzikální jednotky (volty a stovky miliampér) a následně odesílány po sériové lince rychlostí 115200 baudů do nadřazeného počítače. Formát odesílaných zpráv je syntakticky připraven tak, aby jej bylo možné v reálném čase přímo vizualizovat prostřednictvím nástroje Serial Plotter, který je standardní součástí vývojového prostředí Arduino IDE. Tento systém tak poskytuje okamžitou zpětnou vazbu o tocích výkonu během následného testování se zátěží a elektromotorem.
+Tyto hodnoty jsou v procesoru matematicky přepočteny na reálné fyzikální jednotky (volty a stovky miliampér kvůli zobrazení na jednom grafu) a následně odesílány po sériové lince rychlostí 115200 baudů do nadřazeného počítače. Formát odesílaných zpráv je syntakticky připraven tak, aby jej bylo možné v reálném čase přímo vizualizovat prostřednictvím nástroje Serial Plotter, který je standardní součástí vývojového prostředí Arduino IDE. Tento systém tak poskytuje okamžitou zpětnou vazbu o tocích výkonu během následného testování se zátěží a elektromotorem.
+
+\section{Testování a vyhodnocení systému}
+Po úspěšném oživení desky a nahrání obslužného softwaru byla provedena série funkčních testů ověřujících správnou činnost navrženého hardwaru. 
+
+\subsection{Testování nabíjecího obvodu BQ25756}
+Testování se primárně zaměřilo na výkonovou a regulační část nabíjecího kontroléru BQ25756 \cite{bq25756}. Po softwarové inicializaci a nastavení limitu nabíjecího proudu na zkušební hodnotu 1 A byl modul připojen k napájecímu zdroji. Měření potvrdilo, že obvod spolehlivě a plynule dodává do baterie požadovaný konstantní proud 1 A, a to zcela nezávisle na aktuální velikosti vstupního napětí. 
+
+Nabíjecí proces pokračoval korektně až do chvíle, kdy celkové napětí na baterii dosáhlo cílové hardwarově nastavené hodnoty 50,3 V. V tomto okamžiku měnič automaticky a~plynule přešel do režimu konstantního napětí (CV) a po poklesu proudu pod terminační mez nabíjení zcela ukončil \cite{bq25756}. Naměřený nabíjecí proud i mezní cílové napětí tak přesně odpovídají nastaveným teoretickým hodnotám.
+
+\subsection{Vlastní spotřeba modulu a klidový proud}
+Dalším důležitým měřeným parametrem byla vlastní spotřeba celého zapojení v nečinnosti. Klidový proud byl měřen přímo na kladném výkonovém vodiči vrchního článku. Naměřená hodnota činila 27 mA. 
+
+Tento relativně vysoký klidový odběr je primárně způsoben nepřetržitým během hlavního mikrokontroléru ATmega328P-A, který v nekonečné programové smyčce periodicky vyčítá telemetrická data a odesílá je po sériové lince. Značný podíl na ztrátě má také samotný lineární LDO stabilizátor v obvodu BQ76952, přes který je mikrokontrolér napájen přímo z vysokého napětí baterie \cite{bq76952}. Pro výrazné zvýšení energetické efektivity celého systému by bylo vhodné do budoucna implementovat softwarovou úpravu, která by mikrokontrolér po úvodní konfiguraci zařízení (a v případě odpojení komunikačního kabelu od PC) převedla do úsporného režimu spánku (Sleep mode).
+
+\subsection{Další testování}
+Komplexní testování ochranných funkcí a balancovacího obvodu BQ76952 \cite{bq76952} nebylo v~rámci této práce provedeno z~důvodu absence specializovaného vysokovýkonového laboratorního vybavení, které by umožnilo bezpečné simulování tvrdých zkratů a mezních chybových stavů dvanáctičlánkového Li-Pol akumulátoru s obrovskou proudovou zatížitelností. Obvod byl ověřen pouze z hlediska správné komunikace, zápisu registrů a schopnosti trvale sepnout hlavní silové tranzistory. Pro případné produkční nasazení modulu by bylo naprosto nezbytné podrobit tento ochranný obvod kompletní sadě zátěžových testů.

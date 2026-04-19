@@ -1,5 +1,31 @@
-\chapter{Aplikace}
+\chapter{Tvorba demonstrátoru a ověření} 
 \label{chap:aplikace}
 
-cubemars: 921600bps
-On Arduino or Genuino 101 boards the current maximum RX speed is 57600bps.
+\section{Komunikační omezení a volba řídicí platformy}
+Původní koncepce navrženého bateriového systému počítala s tím, že řízení BLDC motoru CubeMars bude po komunikační sběrnici UART obstarávat přímo integrovaný mikrokontrolér ATmega328P-A, který zajišťuje dohled nad celým BMS modulem. Během oživování a propojování obou systémů se však ukázalo, že řídicí jednotka motoru vyžaduje pro svou správnou a plynulou komunikaci velmi vysokou přenosovou rychlost 921 600 bps. 
+
+Mikrokontrolér ATmega328P-A však ve svém hardwarovém UART rozhraní spolehlivě podporuje přenosové rychlosti pouze do 115 200 bps a v případě softwarové emulace UARTu dokonce jen do 57 600 bps. Z tohoto důvodu nebylo možné navázat datové spojení přímo z desky 12S Charger EVM. Jako alternativní řešení pro účely testovacího demonstrátoru jsem proto zvolil oddělení řízení motoru do externí vývojové desky LaskaKit ESP32-S3-DEVKit. Mikrokontrolér ESP32-S3, jímž je tento modul osazen, disponuje vysokým výpočetním výkonem a jeho hardwarové periférie umožňují UART komunikaci s~rychlostí dosahující až 5 Mbps, což bezpečně splňuje požadavky použitého motoru.
+
+\section{Testovací aplikace}
+Pro praktické ověření funkčnosti navrženého BMS modulu, a především pro demonstraci schopnosti rekuperace energie, jsem sestavil zařízení simulující činnost posilovací kladky. Motor je pevně uchycen k nosnému rámu a na jeho rotoru je upevněn naviják s namotaným tažným lanem. 
+
+Řídicí logika motoru je softwarově nastavena tak, aby na určené dráze lana vytvářela konstantní točivý moment. Proband provádí cvik, při kterém za lano střídavě tahá (odvíjí jej) a následně jej povoluje (nechává motor lano zpět navinout). Tento proces je z hlediska fyzikální zátěže ekvivalentní zvedání a spouštění fyzického závaží přes kladku.
+
+V okamžiku, kdy proband tahá za lano a svou silou překonává sílu motor, přechází pohon z motorického do generátorického (brzdného) režimu. Motor v této fázi funguje jako generátor a produkovaná elektrická energie neteče do ztrát, nýbrž je navrženým BMS modulem rekuperována zpět do lithiových článků. Při zpětném pohybu, kdy motor překonává odpor probanda a lano navíjí, pracuje pohon v klasickém motorickém režimu a energii z baterií spotřebovává.
+
+\newpage
+
+\section{Energetická bilance a výsledky měření}
+Během testování tohoto posilovacího demonstrátoru byla zaznamenávána reálná telemetrická data o tocích výkonu. Z analýzy naměřených hodnot vyplynulo, že zpět do bateriového packu se úspěšně rekuperuje přibližně 20\,\% energie vynaložené systémem na navíjení lana v motorickém režimu. 
+
+V porovnání s pokročilými trakčními systémy (např. u moderních elektromobilů) je účinnost rekuperace poměrně nízká. To mohou způsobovat například mechanické ztráty a tření v integrované planetové převodovce, nebo skutečnost, že motor nepracuje ve svém optimálním pracovním bodě s nejvyšší účinností. I přes tyto ztráty představuje 20\,\% energetická úspora objektivní a nezanedbatelný přínos. Potvrzuje, že navržený BMS modul dokáže spolehlivě pojmout generované zpětné proudy a předejít tak vzniku destruktivního přepětí na napájecí lince, čímž byl splněn primární cíl práce. Získaná brzdná energie se navíc nemaří v podobě tepla na externích brzdných rezistorech, ale reálně se ukládá zpět do Li-Pol článků. Zařízení je tak schopno pracovat až o čtvrtinu delší dobu na jedno nabití, než kdyby touto rekuperační technologií vůbec nedisponovalo. 
+
+Okamžitý průběh odebíraného a dodávaného proudu, ze kterého je jasně patrný střídavý tok výkonu, je vizualizován na obrázku \ref{fig:serial_plotter}. Tento graf byl získán pomocí nástroje Serial Plotter.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=1\textwidth]{images/Serial Plotter.png}
+	\end{center}
+	\caption[Průběh proudu při střídavém zatěžování zobrazený v nástroji Serial Plotter]{Průběh proudu při střídavém zatěžování zobrazený v nástroji Serial Plotter}
+	\label{fig:serial_plotter}
+\end{figure}
