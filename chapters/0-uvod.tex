@@ -1,5 +1,6 @@
 \chapter*{Úvod}
 \addcontentsline{toc}{chapter}{Úvod}
+\markboth{ÚVOD}{ÚVOD}
 \label{chap:uvod}
 
 V současné době jsme svědky masivního rozvoje v oblastech autonomní robotiky, mechatroniky a elektromobility. Společným jmenovatelem těchto moderních aplikací je požadavek na efektivní nakládání s elektrickou energií, vysokou provozní spolehlivost a především bezpečnost. Bateriové systémy, obzvláště ty na bázi lithia, vyžadují pro svůj bezpečný chod pokročilý elektronický dohled v podobě systémů správy baterií (BMS). Tyto systémy se standardně starají o monitorování napětí a teplot, balancování článků a ochranu před kritickými stavy, jako je přebití či podvybití. 
@@ -9,3 +10,11 @@ V dynamických motorických aplikacích však vyvstává další specifický pro
 Jak následně odhalil průzkum trhu v segmentu hobby a poloprofesionální elektroniky, komplexní řešení schopné provozu s vyšším počtem článků v sérii (12S), které by kompaktně integrovalo funkce inteligentní nabíječky a výkonového ochranného obvodu dimenzovaného na obousměrné toky energie, na trhu zcela chybí. Cílem této práce je proto takovou technologickou mezeru zaplnit a navrhnout, zkonstruovat a softwarově oživit univerzální BMS modul, který dokáže rekuperovanou energii efektivně uložit pro další použití.
 
 Text práce je logicky rozčleněn do několika na sebe navazujících kapitol. V první části se věnuji teoretické rešerši současných řešení, druhům akumulátorů a základům výkonové elektroniky. Správnost vytyčené koncepce si následně prakticky ověřuji stavbou a~oživením jednoduššího vývojového demonstrátoru pro dvoučlánkovou baterii (2S Charger EVM). Na základě získaných zkušeností pak v jádru práce přistupuji k detailnímu hardwarovému návrhu cílového dvanáctičlánkového modulu (12S Charger EVM), návrhu jeho desky plošných spojů a vývoji řídicího softwaru. V závěrečných kapitolách je práce završena testováním hotového zařízení v reálných podmínkách pomocí speciálně zkonstruovaného demonstrátoru simulujícího posilovací kladku, kde dochází k přímému ověření rekuperačních schopností systému ve spojení s BLDC motorem CubeMars.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=1\textwidth]{images/12S_EVM_foto.jpg}
+	\end{center}
+	\caption[12S Charger EVM]{12S Charger EVM}
+	\label{fig:12S_PCB}
+\end{figure}

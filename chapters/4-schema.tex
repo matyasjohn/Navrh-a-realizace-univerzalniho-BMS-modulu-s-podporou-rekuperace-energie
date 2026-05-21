@@ -53,7 +53,15 @@ Pro vyrovnávání napěťových rozdílů mezi jednotlivými sériově zapojen�
 \newpage
 
 \section{Řídicí mikrokontrolér}
-Funkci hlavního řídicího prvku celého bateriového modulu plní osmibitový mikrokontrolér ATmega328P-A. Volba tohoto konkrétního procesoru vychází z jeho implementace na rozšířené vývojové platformě Arduino Nano. Tato architektura zaručuje vynikající softwarovou podporu, snadnou implementaci knihoven pro sběrnici I2C a celkové zjednodušení vývoje i odlaďování řídicího programu. Procesor plní funkci komunikačního uzlu (Master), vyčítá měřená data a upravuje parametry v registrech nabíječky i ochranného obvodu.
+Funkci hlavního řídicího prvku celého bateriového modulu plní osmibitový mikrokontrolér ATmega328P-A. Volba tohoto konkrétního procesoru vychází z jeho implementace na rozšířené vývojové platformě Arduino Nano. Tato architektura zaručuje vynikající softwarovou podporu, snadnou implementaci knihoven pro sběrnici I2C a celkové zjednodušení vývoje i odlaďování řídicího programu. Procesor plní funkci komunikačního uzlu (Master), vyčítá měřená data a upravuje parametry v registrech nabíječky i ochranného obvodu. Schéma řídicího mikrokontroléru je znázorněno na obrázku \ref{fig:ATmega}.
 
 \section{Měření výstupního proudu}
 Pro precizní měření proudu odebíraného připojeným BLDC motorem, včetně měření rekuperovaného proudu tekoucího zpět do zařízení, je těsně před výstupním konektorem zařazen integrovaný senzor ACS712ELCTR-20A-T \cite{acs712}. Jak bylo detailně rozebráno v teoretické části práce, tento snímač funguje na principu Hallova jevu. Senzory tohoto typu nezpůsobují dodatečné výkonové ztráty a úbytky napětí, které by vznikaly při použití standardního odporového bočníku \cite{ridici_cleny}.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphics[width=1\textwidth]{images/ATmega.png}
+	\end{center}
+	\caption[Schéma řídicího mikrokontroléru ATmega328P-A]{Schéma řídicího mikrokontroléru ATmega328P-A}
+	\label{fig:ATmega}
+\end{figure}
